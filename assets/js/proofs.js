@@ -1,188 +1,140 @@
-// หน้าแบบฝึกหัดบท Proofs and Induction
+// หน้าแบบฝึกหัดบท Proofs and Induction — เขียนบทพิสูจน์ด้วย Lean 4 แล้วตรวจที่ Lean 4 Web
 (function () {
-  const { Progress, renderMath, h, shuffle, renderChapterNav } = window.DS;
+  const { Progress, renderMath, h, renderChapterNav } = window.DS;
   const SECTIONS = window.PROOF_SECTIONS;
   const QUIZ = window.PROOF_QUIZ;
+  const PRELUDES = window.LEAN_PRELUDES;
+  const WARMUP = window.LEAN_WARMUP;
 
-  const allIds = SECTIONS.flatMap((s) => s.exercises.map((e) => e.id));
+  const allIds = [WARMUP.id, ...SECTIONS.flatMap((s) => s.exercises.map((e) => e.id))];
   const content = document.getElementById("content");
   const toc = document.getElementById("toc");
 
-  // ───────────── Parsons problem (เรียงบรรทัดบทพิสูจน์) ─────────────
-  function buildParsons(ex, onSolved) {
-    const rankOf = (pos) => {
-      for (const g of ex.swap || []) if (g.includes(pos)) return Math.min(...g);
-      return pos;
-    };
+  // ───────────── ประกอบโค้ด Lean ─────────────
+  function leanFile(item, body) {
+    const parts = ["import Mathlib"];
+    for (const p of item.prelude || []) parts.push(PRELUDES[p]);
+    parts.push((item.title ? `/-- ${item.title} -/\n` : "") + body);
+    return parts.join("\n\n") + "\n";
+  }
+  const problemCode = (ex) => leanFile(ex, ex.lean);
+  const solutionCode = (ex) => leanFile(ex, ex.lean.replace(/^\s*sorry\s*$/m, ex.solution));
+  const leanUrl = (code) => window.LEAN_WEB + "#code=" + encodeURIComponent(code);
+  const norm = (s) => s.replace(/--.*$/gm, "").replace(/\s+/g, " ").trim();
+  const header = (ex) => norm(ex.lean.slice(0, ex.lean.indexOf(":= by") + 5));
 
-    const items = [
-      ...ex.lines.map((text, pos) => ({ text, ok: true, pos })),
-      ...ex.distractors.map((d) => ({ text: d.text, ok: false, why: d.why }))
-    ];
-    for (const it of items) {
-      it.el = h("div", { class: "block", role: "button", tabindex: "0" },
-        h("span", { class: "block-text", html: it.text }),
-        h("span", { class: "block-note" })
-      );
-      it.el.addEventListener("click", () => toggle(it));
-      it.el.addEventListener("keydown", (e) => {
-        if (e.target !== it.el) return;
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(it); return; }
-        if (!answer.includes(it)) return;
-        if (e.key === "ArrowUp") { e.preventDefault(); move(it, -1); }
-        if (e.key === "ArrowDown") { e.preventDefault(); move(it, 1); }
-      });
-    }
+  function codeBlock(code) {
+    return h("pre", { class: "code" }, h("code", {}, code));
+  }
 
-    let pool = shuffle(items);
-    let answer = [];
-
-    const poolEl = h("div", { class: "block-list pool" });
-    const ansEl = h("ol", { class: "block-list answer" });
-    const feedback = h("div", { class: "feedback", role: "status", "aria-live": "polite" });
-
-    function moveControls(it) {
-      return h("span", { class: "block-ctrl" },
-        h("button", { type: "button", title: "เลื่อนขึ้น", "aria-label": "เลื่อนขึ้น", onclick: (e) => { e.stopPropagation(); move(it, -1); } }, "▲"),
-        h("button", { type: "button", title: "เลื่อนลง", "aria-label": "เลื่อนลง", onclick: (e) => { e.stopPropagation(); move(it, 1); } }, "▼")
-      );
-    }
-
-    function draw() {
-      poolEl.replaceChildren();
-      ansEl.replaceChildren();
-      if (!pool.length) poolEl.append(h("p", { class: "empty" }, "ใช้ครบทุกบรรทัดแล้ว"));
-      for (const it of pool) {
-        it.el.querySelector(".block-ctrl")?.remove();
-        it.el.title = "คลิกเพื่อเพิ่มลงในบทพิสูจน์";
-        poolEl.append(it.el);
+  function copyButton(getText, label = "คัดลอกโค้ด") {
+    const b = h("button", { type: "button", class: "btn ghost" }, label);
+    b.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(getText());
+        b.textContent = "คัดลอกแล้ว ✓";
+      } catch {
+        b.textContent = "คัดลอกไม่สำเร็จ";
       }
-      if (!answer.length) ansEl.append(h("li", { class: "empty" }, "คลิกบรรทัดด้านซ้ายเพื่อเรียงบทพิสูจน์ที่นี่"));
-      for (const it of answer) {
-        if (!it.el.querySelector(".block-ctrl")) it.el.append(moveControls(it));
-        it.el.title = "คลิกเพื่อนำออก · ใช้ปุ่ม ▲▼ หรือลูกศรเพื่อเลื่อนลำดับ";
-        ansEl.append(h("li", {}, it.el));
-      }
-    }
+      setTimeout(() => (b.textContent = label), 1500);
+    });
+    return b;
+  }
 
-    function clearMarks() {
-      for (const it of items) {
-        it.el.classList.remove("bad", "good", "misplaced");
-        it.el.querySelector(".block-note").textContent = "";
-      }
-      feedback.className = "feedback";
-      feedback.textContent = "";
-    }
+  function openButton(getCode, label = "เปิดใน Lean 4 Web ↗", cls = "btn primary") {
+    const a = h("a", { class: cls, target: "_blank", rel: "noopener" }, label);
+    a.addEventListener("click", () => { a.href = leanUrl(getCode()); });
+    a.href = leanUrl(getCode());
+    return a;
+  }
 
-    function toggle(it) {
-      clearMarks();
-      if (answer.includes(it)) { answer = answer.filter((x) => x !== it); pool.push(it); }
-      else { pool = pool.filter((x) => x !== it); answer.push(it); }
-      draw();
-      it.el.focus();
-    }
+  // ตรวจโค้ดที่นักศึกษาวางกลับมา (ตรวจเบื้องต้นเท่านั้น — ตัวตรวจจริงคือ Lean)
+  function checkSubmission(ex, code) {
+    if (!code.trim()) return "ยังไม่ได้วางโค้ด";
+    const noComments = code.replace(/\/-[\s\S]*?-\//g, "").replace(/--.*$/gm, "");
+    if (/\bsorry\b/.test(noComments)) return "ยังมี sorry อยู่ในโค้ด — Lean ยังไม่ถือว่าพิสูจน์เสร็จ";
+    if (/\badmit\b/.test(noComments)) return "ห้ามใช้ admit";
+    if (/\baxiom\b/.test(noComments)) return "ห้ามประกาศ axiom เพิ่ม";
+    if (!norm(code).includes(header(ex))) return "บรรทัดโจทย์ (theorem …) ถูกแก้ไข — ต้องคงโจทย์ไว้ตามเดิม";
+    return null;
+  }
 
-    function move(it, d) {
-      const i = answer.indexOf(it), j = i + d;
-      if (i < 0 || j < 0 || j >= answer.length) return;
-      clearMarks();
-      [answer[i], answer[j]] = [answer[j], answer[i]];
-      draw();
-      it.el.focus();
-    }
-
-    function say(kind, msg) { feedback.className = "feedback " + kind; feedback.textContent = msg; }
-
-    function check() {
-      clearMarks();
-      if (!answer.length) return say("warn", "ยังไม่ได้เลือกบรรทัดใดเลย");
-      const bad = answer.filter((it) => !it.ok);
-      if (bad.length) {
-        for (const it of bad) {
-          it.el.classList.add("bad");
-          it.el.querySelector(".block-note").textContent = "✗ " + it.why;
-        }
-        return say("error", `มี ${bad.length} บรรทัดที่ไม่ควรอยู่ในบทพิสูจน์ — อ่านเหตุผลใต้บรรทัดสีแดง`);
-      }
-      const wrong = answer.findIndex((it, i) => rankOf(it.pos) !== rankOf(i));
-      if (wrong >= 0) {
-        const it = answer[wrong];
-        for (let i = 0; i < wrong; i++) answer[i].el.classList.add("good");
-        it.el.classList.add("misplaced");
-        it.el.querySelector(".block-note").textContent = "ลำดับยังไม่ถูก: บรรทัดนี้ยังไม่ควรอยู่ตรงนี้";
-        return say("error", `ถูกต้อง ${wrong} บรรทัดแรก แต่บรรทัดที่ ${wrong + 1} ยังไม่ใช่ขั้นตอนถัดไป`);
-      }
-      answer.forEach((it) => it.el.classList.add("good"));
-      const missing = ex.lines.length - answer.length;
-      if (missing > 0) return say("warn", `ถูกต้องจนถึงตอนนี้ ยังขาดอีก ${missing} บรรทัด`);
-      say("success", "ถูกต้อง! บทพิสูจน์สมบูรณ์ ✓");
-      onSolved();
-    }
-
-    function reset() {
-      clearMarks();
-      pool = shuffle(items);
-      answer = [];
-      draw();
-    }
-
-    draw();
-    const wrap = h("div", { class: "parsons" },
-      h("div", { class: "parsons-grid" },
-        h("div", {}, h("div", { class: "col-label" }, "บรรทัดที่มีให้เลือก (บางบรรทัดเป็นตัวหลอก)"), poolEl),
-        h("div", {}, h("div", { class: "col-label" }, "บทพิสูจน์ของคุณ"), ansEl)
-      )
-    );
-    renderMath(wrap);
-    return { el: wrap, feedback, check, reset };
+  // ───────────── ปุ่มคำใบ้ทีละข้อ ─────────────
+  function hintButton(label, hints, list) {
+    let shown = 0;
+    const b = h("button", { type: "button", class: "btn ghost" }, `${label} (0/${hints.length})`);
+    b.addEventListener("click", () => {
+      if (shown >= hints.length) return;
+      const li = h("li", { html: hints[shown++] });
+      list.append(li);
+      renderMath(li);
+      b.textContent = `${label} (${shown}/${hints.length})`;
+      if (shown >= hints.length) b.disabled = true;
+    });
+    if (!hints.length) b.hidden = true;
+    return b;
   }
 
   // ───────────── การ์ดแบบฝึกหัด ─────────────
   function buildExercise(ex, idx) {
-    const doneMark = h("span", { class: "done-mark", title: "ทำสำเร็จแล้ว" }, "✓");
     const card = h("article", { class: "ex", id: "ex-" + ex.id });
     const syncDone = () => card.classList.toggle("done", Progress.isDone(ex.id));
 
-    const parsons = buildParsons(ex, () => Progress.set(ex.id, true));
+    const preludeNames = (ex.prelude || []).map((p) => ({ parity: "IsEven, IsOdd, even_or_odd, not_even_iff_odd, not_odd_iff_even", square: "IsPerfectSquare" }[p]));
+    const fullCode = h("details", { class: "fullcode" },
+      h("summary", {}, "ดูโค้ดทั้งไฟล์" + (preludeNames.length ? " (รวมนิยาม: " + preludeNames.join(", ") + ")" : "")),
+      codeBlock(problemCode(ex))
+    );
 
     // คำใบ้
-    let shownHints = 0;
-    const hintList = h("ol", { class: "hints" });
-    const hintBtn = h("button", { type: "button", class: "btn ghost" }, `คำใบ้ (0/${ex.hints.length})`);
-    hintBtn.addEventListener("click", () => {
-      if (shownHints >= ex.hints.length) return;
-      const li = h("li", { html: ex.hints[shownHints++] });
-      hintList.append(li);
-      renderMath(li);
-      hintBtn.textContent = `คำใบ้ (${shownHints}/${ex.hints.length})`;
-      if (shownHints >= ex.hints.length) hintBtn.disabled = true;
-    });
+    const mathHints = h("ol", { class: "hints" });
+    const leanHints = h("ol", { class: "hints lean" });
+
+    // แนวคิดบนกระดาษ
+    const paper = h("details", { class: "paper" },
+      h("summary", {}, "แนวคิดบทพิสูจน์บนกระดาษ"),
+      h("ol", {}, ex.paper.map((l) => h("li", { html: l })))
+    );
+    renderMath(paper);
 
     // เฉลย
-    const solution = h("div", { class: "solution", hidden: true },
-      h("h4", {}, "เฉลย"),
-      h("ol", {}, ex.lines.map((l) => h("li", { html: l }))),
-      ex.note ? h("p", { class: "muted" }, ex.note) : null
-    );
-    renderMath(solution);
-    const solBtn = h("button", { type: "button", class: "btn ghost" }, "ดูเฉลย");
-    solBtn.addEventListener("click", () => {
-      solution.hidden = !solution.hidden;
-      solBtn.textContent = solution.hidden ? "ดูเฉลย" : "ซ่อนเฉลย";
-    });
+    let solution = null, solBtn = null;
+    if (window.SHOW_LEAN_SOLUTIONS && ex.solution) {
+      solution = h("div", { class: "solution", hidden: true },
+        h("h4", {}, "เฉลย Lean"),
+        codeBlock(solutionCode(ex)),
+        h("div", { class: "actions" }, openButton(() => solutionCode(ex), "เปิดเฉลยใน Lean 4 Web ↗", "btn ghost")),
+        ex.note ? h("p", { class: "muted" }, ex.note) : null
+      );
+      solBtn = h("button", { type: "button", class: "btn ghost" }, "ดูเฉลย");
+      solBtn.addEventListener("click", () => {
+        solution.hidden = !solution.hidden;
+        solBtn.textContent = solution.hidden ? "ดูเฉลย" : "ซ่อนเฉลย";
+      });
+    }
 
-    // เขียนเอง
+    // ส่งงาน
     const noteKey = "ds-note-" + ex.id;
-    const ta = h("textarea", { rows: 7, placeholder: "เขียนบทพิสูจน์ของคุณที่นี่ (บันทึกอัตโนมัติในเบราว์เซอร์นี้)" });
+    const ta = h("textarea", { rows: 8, spellcheck: "false", placeholder: "เมื่อ Lean ตรวจผ่านแล้ว (ไม่มีข้อผิดพลาดและไม่มีคำเตือน sorry) ให้คัดลอกโค้ดทั้งไฟล์จาก Lean 4 Web มาวางที่นี่" });
     ta.value = localStorage.getItem(noteKey) || "";
     ta.addEventListener("input", () => localStorage.setItem(noteKey, ta.value));
-    const freeWrite = h("details", { class: "freewrite" },
-      h("summary", {}, "✍️ เขียนบทพิสูจน์ด้วยตนเอง + ตรวจด้วยเกณฑ์"),
+    const submitFb = h("div", { class: "feedback", role: "status", "aria-live": "polite" });
+    const submitBtn = h("button", { type: "button", class: "btn primary" }, "บันทึกว่าผ่านแล้ว");
+    submitBtn.addEventListener("click", () => {
+      const err = checkSubmission(ex, ta.value);
+      if (err) { submitFb.className = "feedback error"; submitFb.textContent = err; return; }
+      Progress.set(ex.id, true);
+      submitFb.className = "feedback success";
+      submitFb.textContent = "บันทึกแล้ว ✓ (ตรวจเบื้องต้นว่าไม่มี sorry และโจทย์ไม่ถูกแก้ — ผลตรวจจริงคือสิ่งที่ Lean แสดง)";
+    });
+    const submit = h("div", { class: "submit" },
+      h("div", { class: "col-label" }, "ส่งคำตอบ"),
       ta,
-      h("div", { class: "rubric" },
-        h("div", { class: "col-label" }, "ตรวจบทพิสูจน์ของตัวเองตามเกณฑ์:"),
-        ex.rubric.map((r) => h("label", {}, h("input", { type: "checkbox" }), " " + r))
-      )
+      h("div", { class: "actions" },
+        submitBtn,
+        openButton(() => ta.value || problemCode(ex), "เปิดโค้ดที่วางไว้ใน Lean ↗", "btn ghost")
+      ),
+      submitFb
     );
 
     card.append(
@@ -190,21 +142,24 @@
         h("span", { class: "ex-no" }, String(idx + 1)),
         h("h3", {}, ex.title),
         h("span", { class: "tag " + ex.source }, ex.source === "slide" ? "จากสไลด์" : "โจทย์เพิ่มเติม"),
-        doneMark
+        h("span", { class: "done-mark", title: "ทำสำเร็จแล้ว" }, "✓")
       ),
       h("p", { class: "statement", html: ex.statement }),
-      h("p", { class: "instruction" }, "เรียงบรรทัดให้เป็นบทพิสูจน์ที่ถูกต้อง: คลิกบรรทัดด้านซ้ายเพื่อเพิ่ม คลิกอีกครั้งเพื่อนำออก ใช้ ▲▼ เพื่อเลื่อนลำดับ"),
-      parsons.el,
+      h("div", { class: "col-label" }, "โจทย์ใน Lean — แทนที่ sorry ด้วยบทพิสูจน์"),
+      codeBlock(ex.lean),
+      fullCode,
       h("div", { class: "actions" },
-        h("button", { type: "button", class: "btn primary", onclick: parsons.check }, "ตรวจคำตอบ"),
-        h("button", { type: "button", class: "btn ghost", onclick: parsons.reset }, "เริ่มใหม่"),
-        hintBtn,
+        openButton(() => problemCode(ex)),
+        copyButton(() => problemCode(ex)),
+        hintButton("คำใบ้คณิตศาสตร์", ex.hints, mathHints),
+        hintButton("คำใบ้ Lean", ex.leanHints, leanHints),
         solBtn
       ),
-      parsons.feedback,
-      hintList,
+      mathHints,
+      leanHints,
+      paper,
       solution,
-      freeWrite
+      submit
     );
     renderMath(card.querySelector(".statement"));
     syncDone();
@@ -212,12 +167,10 @@
     return card;
   }
 
-  // ───────────── ตัวอย่าง (แสดงทีละขั้น) ─────────────
+  // ───────────── ตัวอย่าง ─────────────
   function buildExample(exm) {
     let shown = 0;
-    const list = h("ol", { class: "steps" });
-    const items = exm.steps.map((s) => h("li", { html: s, hidden: true }));
-    list.append(...items);
+    const items = exm.paper.map((s) => h("li", { html: s, hidden: true }));
     const next = h("button", { type: "button", class: "btn ghost" }, "แสดงขั้นถัดไป");
     const all = h("button", { type: "button", class: "btn ghost" }, "แสดงทั้งหมด");
     const update = () => {
@@ -230,8 +183,18 @@
     const box = h("div", { class: "example" },
       h("div", { class: "box-label" }, "📘 " + exm.title),
       h("p", { class: "statement", html: exm.statement }),
-      list,
-      h("div", { class: "actions" }, next, all)
+      h("div", { class: "example-grid" },
+        h("div", {},
+          h("div", { class: "col-label" }, "บนกระดาษ"),
+          h("ol", { class: "steps" }, items),
+          h("div", { class: "actions" }, next, all)
+        ),
+        h("div", {},
+          h("div", { class: "col-label" }, "ใน Lean"),
+          codeBlock(exm.lean),
+          h("div", { class: "actions" }, openButton(() => leanFile(exm, exm.lean), "ลองรันใน Lean 4 Web ↗", "btn ghost"))
+        )
+      )
     );
     renderMath(box);
     return box;
@@ -246,16 +209,47 @@
         h("p", {}, sec.idea),
         h("div", { class: "form", html: sec.form }),
         sec.warn ? h("p", { class: "warn", html: sec.warn }) : null,
-        h("details", {},
-          h("summary", {}, "โครงบทพิสูจน์ (template)"),
-          h("ol", {}, sec.template.map((t) => h("li", {}, t)))
-        )
+        h("p", { class: "lean-pattern" }, h("b", {}, "รูปแบบใน Lean: "), h("code", {}, sec.leanPattern))
       ),
       buildExample(sec.example),
       h("h3", { class: "ex-title" }, `แบบฝึกหัด (${sec.exercises.length} ข้อ)`),
       sec.exercises.map(buildExercise)
     );
     renderMath(el.querySelector(".idea"));
+    return el;
+  }
+
+  // ───────────── เริ่มต้นกับ Lean ─────────────
+  function buildLeanIntro() {
+    const symbols = [
+      ["\\to", "→"], ["\\and", "∧"], ["\\or", "∨"], ["\\neg", "¬"], ["\\ex", "∃"], ["\\forall", "∀"],
+      ["\\le", "≤"], ["\\ge", "≥"], ["\\ne", "≠"], ["\\mid", "∣"], ["\\<", "⟨"], ["\\>", "⟩"],
+      ["\\Z", "ℤ"], ["\\N", "ℕ"], ["\\R", "ℝ"], ["\\sum", "∑"], ["\\l", "←"], ["\\|-", "⊢"]
+    ];
+    const el = h("section", { class: "method", id: "lean", "data-section": "lean" },
+      h("div", { class: "eyebrow" }, "เริ่มต้น"),
+      h("h2", {}, "เขียนบทพิสูจน์ด้วย Lean 4", h("small", {}, "ให้คอมพิวเตอร์ตรวจว่าบทพิสูจน์ถูกต้องทุกขั้น")),
+      h("div", { class: "idea" },
+        h("ol", { class: "howto" },
+          h("li", { html: "กดปุ่ม <b>เปิดใน Lean 4 Web</b> โค้ดโจทย์จะเปิดที่ <a href=\"https://live.lean-lang.org/\" target=\"_blank\" rel=\"noopener\">live.lean-lang.org</a> ในแท็บใหม่ (ครั้งแรกต้องรอโหลด Mathlib สักครู่)" }),
+          h("li", { html: "แทนที่ <code>sorry</code> ด้วยบทพิสูจน์ทีละบรรทัด คลิกที่แต่ละบรรทัดเพื่อดู <b>เป้าหมาย (goal)</b> และสมมติฐานในแผง Infoview ด้านขวา" }),
+          h("li", { html: "<b>ผ่าน</b> เมื่อไม่มีขีดเส้นใต้สีแดง ไม่มีข้อความ error และไม่มีคำเตือน <code>declaration uses 'sorry'</code> — ห้ามแก้บรรทัดโจทย์ <code>theorem …</code>" }),
+          h("li", { html: "คัดลอกโค้ดทั้งไฟล์กลับมาวางในช่อง <b>ส่งคำตอบ</b> แล้วกด <b>บันทึกว่าผ่านแล้ว</b>" })
+        ),
+        h("p", { class: "muted" }, "ถ้าลิงก์เปิดโค้ดไม่ขึ้น ให้กด “คัดลอกโค้ด” แล้ววางในเว็บ Lean เอง")
+      ),
+      h("h3", { class: "ex-title" }, "พิมพ์สัญลักษณ์ใน Lean"),
+      h("div", { class: "symbols" }, symbols.map(([k, v]) => h("span", { class: "sym" }, h("code", {}, k), " → ", h("b", {}, v)))),
+      h("h3", { class: "ex-title" }, "คำสั่ง (tactic) ที่ใช้บ่อย"),
+      h("div", { class: "table-wrap" },
+        h("table", { class: "tactics" },
+          h("thead", {}, h("tr", {}, h("th", {}, "Tactic"), h("th", {}, "ทำอะไร"), h("th", {}, "เทียบกับบทพิสูจน์บนกระดาษ"))),
+          h("tbody", {}, window.LEAN_TACTICS.map(([t, d, p]) => h("tr", {}, h("td", {}, h("code", {}, t)), h("td", {}, d), h("td", {}, p))))
+        )
+      ),
+      h("h3", { class: "ex-title" }, "แบบฝึกอุ่นเครื่อง"),
+      buildExercise(WARMUP, 0)
+    );
     return el;
   }
 
@@ -268,7 +262,6 @@
       const correct = [...answered.values()].filter(Boolean).length;
       score.textContent = `ถูก ${correct} / ${QUIZ.length} (ตอบแล้ว ${answered.size})`;
     };
-
     const list = QUIZ.map((item, qi) => {
       const fb = h("div", { class: "feedback" });
       const btns = opts.map((o) => {
@@ -286,13 +279,8 @@
         });
         return b;
       });
-      return h("li", { class: "quiz-item" },
-        h("p", { class: "statement", html: item.q }),
-        h("div", { class: "opts" }, btns),
-        fb
-      );
+      return h("li", { class: "quiz-item" }, h("p", { class: "statement", html: item.q }), h("div", { class: "opts" }, btns), fb);
     });
-
     const resetBtn = h("button", { type: "button", class: "btn ghost" }, "ทำใหม่");
     const el = h("section", { class: "method", id: "quiz", "data-section": "quiz" },
       h("div", { class: "eyebrow" }, "ทบทวน"),
@@ -300,26 +288,28 @@
       h("div", { class: "quiz-bar" }, score, resetBtn),
       h("ol", { class: "quiz" }, list)
     );
-    resetBtn.addEventListener("click", () => {
-      el.replaceWith(buildQuiz());
-      show("quiz");
-    });
+    resetBtn.addEventListener("click", () => { el.replaceWith(buildQuiz()); show("quiz"); });
     updateScore();
     renderMath(el);
     return el;
   }
 
   // ───────────── สารบัญ / การนำทาง ─────────────
+  const ORDER = ["lean", ...SECTIONS.map((s) => s.id), "quiz"];
+
   function buildToc() {
     const overall = h("div", { class: "overall" });
-    const links = SECTIONS.map((s, i) => {
+    const groups = [
+      { id: "lean", label: "เริ่มต้นกับ Lean", ids: [WARMUP.id] },
+      ...SECTIONS.map((s, i) => ({ id: s.id, label: `3.${i + 1} ${s.name}`, ids: s.exercises.map((e) => e.id) })),
+      { id: "quiz", label: "แบบทดสอบ: เลือกวิธีพิสูจน์", ids: [] }
+    ];
+    const links = groups.map((g) => {
       const count = h("span", { class: "count" });
-      const a = h("a", { href: "#" + s.id, "data-target": s.id },
-        h("span", {}, `3.${i + 1} ${s.name}`), count);
-      a._count = count; a._ids = s.exercises.map((e) => e.id);
+      const a = h("a", { href: "#" + g.id, "data-target": g.id }, h("span", {}, g.label), count);
+      a._count = count; a._ids = g.ids;
       return a;
     });
-    const quizLink = h("a", { href: "#quiz", "data-target": "quiz" }, h("span", {}, "แบบทดสอบ: เลือกวิธีพิสูจน์"));
     const defs = h("details", { class: "defs" },
       h("summary", {}, "นิยามที่ใช้บ่อย"),
       h("dl", {}, window.PROOF_DEFS.flatMap((d) => [h("dt", {}, d.term), h("dd", { html: d.def })]))
@@ -327,16 +317,16 @@
     renderMath(defs);
     const resetAll = h("button", { type: "button", class: "btn ghost small" }, "ล้างความคืบหน้าทั้งหมด");
     resetAll.addEventListener("click", () => {
-      if (confirm("ล้างความคืบหน้าและบันทึกที่เขียนไว้ทั้งหมดในบทนี้?")) Progress.reset();
+      if (confirm("ล้างความคืบหน้าและโค้ดที่วางไว้ทั้งหมดในบทนี้?")) { Progress.reset(); location.reload(); }
     });
-
     const refresh = () => {
       const done = Progress.count(allIds);
       overall.replaceChildren(
-        h("div", { class: "overall-text" }, `ทำสำเร็จ ${done} / ${allIds.length} ข้อ`),
+        h("div", { class: "overall-text" }, `ผ่านแล้ว ${done} / ${allIds.length} ข้อ`),
         h("div", { class: "bar" }, h("span", { style: `width:${(100 * done) / allIds.length}%` }))
       );
       for (const a of links) {
+        if (!a._ids.length) continue;
         const n = Progress.count(a._ids);
         a._count.textContent = `${n}/${a._ids.length}`;
         a.classList.toggle("complete", n === a._ids.length);
@@ -347,35 +337,37 @@
     toc.append(
       h("div", { class: "toc-title" }, "บทที่ 3 · Proofs and Induction"),
       overall,
-      h("nav", { class: "toc-links" }, links, quizLink),
+      h("nav", { class: "toc-links" }, links),
       defs,
       resetAll
     );
   }
 
+  const pager = h("div", { class: "pager" });
+
   function show(id) {
-    const valid = [...SECTIONS.map((s) => s.id), "quiz"];
-    if (!valid.includes(id)) id = SECTIONS[0].id;
+    if (!ORDER.includes(id)) id = ORDER[0];
     document.querySelectorAll("[data-section]").forEach((s) => (s.hidden = s.dataset.section !== id));
     toc.querySelectorAll("a[data-target]").forEach((a) => a.classList.toggle("active", a.dataset.target === id));
-    const idx = valid.indexOf(id);
+    const idx = ORDER.indexOf(id);
     pager.replaceChildren(
-      idx > 0 ? h("a", { class: "btn ghost", href: "#" + valid[idx - 1] }, "← ก่อนหน้า") : h("span"),
-      idx < valid.length - 1 ? h("a", { class: "btn primary", href: "#" + valid[idx + 1] }, "ถัดไป →") : h("span")
+      idx > 0 ? h("a", { class: "btn ghost", href: "#" + ORDER[idx - 1] }, "← ก่อนหน้า") : h("span"),
+      idx < ORDER.length - 1 ? h("a", { class: "btn primary", href: "#" + ORDER[idx + 1] }, "ถัดไป →") : h("span")
     );
   }
-
-  const pager = h("div", { class: "pager" });
 
   function init() {
     renderChapterNav("proofs");
     buildToc();
+    content.append(buildLeanIntro());
     SECTIONS.forEach((s, i) => content.append(buildSection(s, i)));
     content.append(buildQuiz(), pager);
-    const route = () => { show(location.hash.slice(1)); window.scrollTo({ top: 0 }); };
-    window.addEventListener("hashchange", route);
+    window.addEventListener("hashchange", () => { show(location.hash.slice(1)); window.scrollTo({ top: 0 }); });
     show(location.hash.slice(1));
   }
+
+  // สำหรับตรวจสอบ/ส่งออกโค้ด (ใช้ใน console ได้)
+  window.LEAN_EXPORT = { problemCode, solutionCode, leanUrl, all: () => [WARMUP, ...SECTIONS.flatMap((s) => [s.example, ...s.exercises])] };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

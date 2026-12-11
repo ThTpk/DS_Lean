@@ -4,7 +4,10 @@
 
   // จำนวนข้อของแต่ละบทที่มีแบบฝึกหัดแล้ว
   const exerciseIds = {
-    proofs: (window.PROOF_SECTIONS || []).flatMap((s) => s.exercises.map((e) => e.id))
+    proofs: [
+      ...(window.LEAN_WARMUP ? [window.LEAN_WARMUP.id] : []),
+      ...(window.PROOF_SECTIONS || []).flatMap((s) => s.exercises.map((e) => e.id))
+    ]
   };
 
   function init() {

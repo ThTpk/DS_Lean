@@ -1,24 +1,81 @@
-// ข้อมูลแบบฝึกหัดบท "Proofs and Induction"
-// สัญลักษณ์คณิตศาสตร์เขียนด้วย LaTeX ระหว่าง $...$ (inline) หรือ $$...$$ (display)
+// ข้อมูลแบบฝึกหัดบท "Proofs and Induction" (เขียนบทพิสูจน์ด้วย Lean 4)
+//
+// สัญลักษณ์คณิตศาสตร์ในข้อความใช้ LaTeX ระหว่าง $...$ หรือ $$...$$
 //
 // โครงสร้างแบบฝึกหัด:
-//   id, title, statement      : โจทย์
-//   lines                     : บรรทัดของบทพิสูจน์ที่ถูกต้อง เรียงตามลำดับ
-//   swap                      : (ไม่บังคับ) กลุ่มดัชนีของ lines ที่สลับลำดับกันได้ เช่น [[1,2]]
-//   distractors               : บรรทัดหลอก { text, why }
-//   hints                     : คำใบ้ทีละขั้น
-//   note                      : (ไม่บังคับ) คำอธิบายเพิ่มในเฉลย
-//   rubric                    : เกณฑ์ตรวจบทพิสูจน์ที่เขียนเอง
-//   source                    : "slide" = มาจากกิจกรรมในสไลด์, "extra" = โจทย์เพิ่มเติม
+//   id, title, statement : โจทย์ (ภาษาคน)
+//   prelude              : ชุดนิยามที่ต้องใส่ก่อนโจทย์ ดู LEAN_PRELUDES
+//   lean                 : โจทย์ใน Lean (มี sorry ให้นักศึกษาแทนด้วยบทพิสูจน์)
+//   solution             : เฉลย Lean (แทนที่ sorry)
+//   paper                : แนวคิดบทพิสูจน์บนกระดาษ
+//   hints                : คำใบ้ด้านคณิตศาสตร์
+//   leanHints            : คำใบ้ด้าน Lean (tactic ที่ควรใช้)
+//   source               : "slide" = กิจกรรมในสไลด์, "extra" = โจทย์เพิ่มเติม
 const R = String.raw;
 
+// แสดงปุ่ม "ดูเฉลย Lean" หรือไม่ (ตั้งเป็น false ถ้าไม่ต้องการให้นักศึกษาเห็นเฉลย)
+window.SHOW_LEAN_SOLUTIONS = true;
+
+window.LEAN_WEB = "https://live.lean-lang.org/";
+
+window.LEAN_PRELUDES = {
+  parity: R`-- นิยามตามสไลด์ (ไม่ต้องแก้ส่วนนี้)
+/-- n เป็นจำนวนคู่ เมื่อ n = 2k -/
+def IsEven (n : ℤ) : Prop := ∃ k, n = 2 * k
+/-- n เป็นจำนวนคี่ เมื่อ n = 2k + 1 -/
+def IsOdd (n : ℤ) : Prop := ∃ k, n = 2 * k + 1
+
+/-- ทุกจำนวนเต็มเป็นจำนวนคู่หรือจำนวนคี่ -/
+theorem even_or_odd (n : ℤ) : IsEven n ∨ IsOdd n := by
+  rcases Int.emod_two_eq_zero_or_one n with h | h
+  · exact Or.inl ⟨n / 2, by omega⟩
+  · exact Or.inr ⟨n / 2, by omega⟩
+
+/-- ไม่เป็นจำนวนคู่ ก็คือ เป็นจำนวนคี่ -/
+theorem not_even_iff_odd (n : ℤ) : ¬ IsEven n ↔ IsOdd n := by
+  constructor
+  · intro h
+    rcases even_or_odd n with he | ho
+    · exact absurd he h
+    · exact ho
+  · rintro ⟨a, ha⟩ ⟨b, hb⟩
+    omega
+
+/-- ไม่เป็นจำนวนคี่ ก็คือ เป็นจำนวนคู่ -/
+theorem not_odd_iff_even (n : ℤ) : ¬ IsOdd n ↔ IsEven n := by
+  rw [← not_even_iff_odd, not_not]`,
+
+  square: R`-- นิยามตามสไลด์ (ไม่ต้องแก้ส่วนนี้)
+/-- a เป็นกำลังสองสมบูรณ์ เมื่อ a = b² สำหรับจำนวนเต็ม b บางตัว -/
+def IsPerfectSquare (a : ℤ) : Prop := ∃ b, a = b ^ 2`
+};
+
 window.PROOF_DEFS = [
-  { term: "จำนวนคู่ (even)", def: R`$n$ เป็นจำนวนคู่ เมื่อมีจำนวนเต็ม $k$ ที่ $n = 2k$` },
-  { term: "จำนวนคี่ (odd)", def: R`$n$ เป็นจำนวนคี่ เมื่อมีจำนวนเต็ม $k$ ที่ $n = 2k+1$` },
-  { term: "กำลังสองสมบูรณ์ (perfect square)", def: R`$a$ เป็นกำลังสองสมบูรณ์ เมื่อมีจำนวนเต็ม $b$ ที่ $a = b^2$` },
-  { term: "การหารลงตัว", def: R`$d \mid n$ เมื่อมีจำนวนเต็ม $k$ ที่ $n = dk$` },
-  { term: "จำนวนตรรกยะ (rational)", def: R`$x$ เป็นจำนวนตรรกยะ เมื่อ $x = p/q$ สำหรับจำนวนเต็ม $p, q$ ที่ $q \ne 0$` },
-  { term: "Division algorithm", def: R`สำหรับจำนวนเต็ม $a$ และ $n > 0$ มี $q, r$ เพียงคู่เดียวที่ $a = nq + r,\ 0 \le r < n$ และ $a \,\%\, n = r$` }
+  { term: "จำนวนคู่ (even)", def: R`$n$ เป็นจำนวนคู่ เมื่อมีจำนวนเต็ม $k$ ที่ $n = 2k$ — ใน Lean: <code>IsEven n</code>` },
+  { term: "จำนวนคี่ (odd)", def: R`$n$ เป็นจำนวนคี่ เมื่อมีจำนวนเต็ม $k$ ที่ $n = 2k+1$ — ใน Lean: <code>IsOdd n</code>` },
+  { term: "กำลังสองสมบูรณ์", def: R`$a = b^2$ สำหรับจำนวนเต็ม $b$ บางตัว — ใน Lean: <code>IsPerfectSquare a</code>` },
+  { term: "การหารลงตัว", def: R`$d \mid n$ เมื่อมีจำนวนเต็ม $k$ ที่ $n = dk$ — ใน Lean: <code>d ∣ n</code> (พิมพ์ <code>\mid</code>)` },
+  { term: "จำนวนอตรรกยะ", def: R`ไม่สามารถเขียนเป็น $p/q$ ได้ — ใน Lean: <code>Irrational x</code>` }
+];
+
+// ตารางคำสั่ง (tactic) ที่ใช้บ่อย
+window.LEAN_TACTICS = [
+  ["intro h", "สมมติ X เมื่อเป้าหมายเป็น X → Y", "สมมติ X"],
+  ["obtain ⟨k, hk⟩ := h", "แตก h : ∃ k, ... ออกเป็น k และ hk", "“จะได้ n = 2k สำหรับจำนวนเต็ม k”"],
+  ["use k  /  exact ⟨k, ?_⟩", "พิสูจน์ ∃ โดยเลือกพยาน k", "“เลือก k = …”"],
+  ["rw [h]", "แทนค่าตามสมการ h : a = b ในเป้าหมาย", "แทนค่า"],
+  ["ring", "ปิดเป้าหมายที่เป็นสมการพีชคณิต", "จัดรูปพีชคณิต"],
+  ["linarith  /  nlinarith", "ปิดเป้าหมายอสมการ (เชิงเส้น / ไม่เชิงเส้น) จากสมมติฐาน", "บวก/คูณอสมการ"],
+  ["omega", "ปิดเป้าหมายเลขจำนวนเต็มเชิงเส้น (+, −, คูณค่าคงที่, /, %)", "เลขคณิตจำนวนเต็ม"],
+  ["norm_num", "คำนวณตัวเลข เช่น 2^4 < 24", "คำนวณ"],
+  ["contrapose h", "เปลี่ยน h : X ⊢ Y เป็น h : ¬Y ⊢ ¬X", "แย้งสลับที่"],
+  ["by_contra h", "สมมติ h : ¬Y แล้วต้องหาข้อขัดแย้ง (False)", "สมมติเพื่อหาข้อขัดแย้ง"],
+  ["push Not at h", "(ชื่อเดิม push_neg) ดัน ¬ เข้าข้างใน เช่น ¬(A ∨ B) ⇒ ¬A ∧ ¬B, ¬(a ≥ b) ⇒ a < b", "De Morgan / ปฏิเสธ"],
+  ["rcases h with h1 | h2", "แยกกรณีจาก h : A ∨ B", "แยกกรณี"],
+  ["by_cases h : P", "แยกกรณี P จริง และ P เท็จ", "แยกกรณี"],
+  ["interval_cases n", "ตรวจทุกค่า n ในช่วงจำกัด", "ตรวจทุกกรณี"],
+  ["induction n with\n| zero => …\n| succ k ih => …", "อุปนัยบน n (ih คือสมมติฐานอุปนัย)", "ขั้นฐาน + ขั้นอุปนัย"],
+  ["induction n, hn using Nat.le_induction", "อุปนัยที่เริ่มจาก n = b (เมื่อมี hn : b ≤ n)", "ขั้นฐานที่ b"]
 ];
 
 window.PROOF_SECTIONS = [
@@ -29,108 +86,95 @@ window.PROOF_SECTIONS = [
     th: "การพิสูจน์โดยตรง",
     idea: "เริ่มจากสมมติฐาน X แล้วอนุมานทีละขั้นด้วยนิยามและพีชคณิต จนได้ข้อสรุป Y",
     form: R`$$X \Rightarrow Y:\quad \text{สมมติ } X \;\to\; \cdots \;\to\; Y$$`,
-    template: [
-      "ให้ ... (ประกาศตัวแปรและสมมติฐาน X)",
-      "แปลง X ให้อยู่ในรูปนิยาม เช่น n = 2k",
-      "จัดรูปพีชคณิตทีละขั้น",
-      "แสดงว่าผลลัพธ์อยู่ในรูปตามนิยามของ Y",
-      "สรุป ∎"
-    ],
+    leanPattern: "obtain แตกนิยามของสมมติฐาน → exact ⟨พยาน, by rw [...]; ring⟩",
     example: {
-      title: "ตัวอย่างจากสไลด์",
-      statement: R`ให้ $n$ เป็นจำนวนเต็ม ถ้า $n$ เป็นจำนวนคู่ แล้ว $n^2$ เป็นจำนวนคู่ และถ้า $n$ เป็นจำนวนคี่ แล้ว $n^2$ เป็นจำนวนคี่`,
-      steps: [
+      title: "ตัวอย่างจากสไลด์: n คู่ ⇒ n² คู่",
+      statement: R`ให้ $n$ เป็นจำนวนเต็ม ถ้า $n$ เป็นจำนวนคู่ แล้ว $n^2$ เป็นจำนวนคู่`,
+      paper: [
         R`ถ้า $n$ เป็นจำนวนคู่ จะได้ $n = 2k$ สำหรับจำนวนเต็ม $k$`,
-        R`$n^2 = (2k)^2 = 4k^2 = 2(2k^2)$ ซึ่งเป็นจำนวนคู่`,
-        R`ถ้า $n$ เป็นจำนวนคี่ จะได้ $n = 2k+1$ สำหรับจำนวนเต็ม $k$`,
-        R`$n^2 = (2k+1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$ ซึ่งเป็นจำนวนคี่ ∎`
-      ]
+        R`$n^2 = (2k)^2 = 4k^2 = 2(2k^2)$ ซึ่งเป็นจำนวนคู่ ∎`
+      ],
+      prelude: ["parity"],
+      lean: R`theorem even_sq (n : ℤ) (h : IsEven n) : IsEven (n ^ 2) := by
+  -- จาก h : n เป็นจำนวนคู่ จะได้ k และ hk : n = 2 * k
+  obtain ⟨k, hk⟩ := h
+  -- เลือกพยาน 2k² แล้วพิสูจน์ n² = 2 * (2k²) โดยแทน n = 2k และจัดรูป
+  exact ⟨2 * k ^ 2, by rw [hk]; ring⟩`
     },
     exercises: [
       {
         id: "d1", source: "slide",
         title: "ผลคูณของกำลังสองสมบูรณ์",
-        statement: R`จงพิสูจน์โดยตรงว่า ถ้า $m$ และ $n$ เป็นกำลังสองสมบูรณ์ทั้งคู่ แล้ว $mn$ เป็นกำลังสองสมบูรณ์`,
-        lines: [
-          R`ให้ $m$ และ $n$ เป็นกำลังสองสมบูรณ์`,
-          R`จะได้ $m = a^2$ และ $n = b^2$ สำหรับจำนวนเต็ม $a, b$ บางตัว`,
-          R`$mn = a^2 b^2 = (ab)^2$`,
-          R`เนื่องจาก $ab$ เป็นจำนวนเต็ม ดังนั้น $mn$ เป็นกำลังสองสมบูรณ์ ∎`
+        statement: R`ถ้า $m$ และ $n$ เป็นกำลังสองสมบูรณ์ทั้งคู่ แล้ว $mn$ เป็นกำลังสองสมบูรณ์`,
+        prelude: ["square"],
+        lean: R`theorem perfect_square_mul (m n : ℤ)
+    (hm : IsPerfectSquare m) (hn : IsPerfectSquare n) :
+    IsPerfectSquare (m * n) := by
+  sorry`,
+        solution: R`  obtain ⟨a, ha⟩ := hm
+  obtain ⟨b, hb⟩ := hn
+  exact ⟨a * b, by rw [ha, hb]; ring⟩`,
+        paper: [
+          R`$m = a^2$ และ $n = b^2$ สำหรับจำนวนเต็ม $a, b$`,
+          R`$mn = a^2 b^2 = (ab)^2$ และ $ab$ เป็นจำนวนเต็ม ดังนั้น $mn$ เป็นกำลังสองสมบูรณ์ ∎`
         ],
-        distractors: [
-          { text: R`จะได้ $m = a^2$ และ $n = a^2$ สำหรับจำนวนเต็ม $a$`, why: "ใช้ตัวแปรเดียวกันทำให้บังคับว่า m = n ซึ่งไม่จำเป็นต้องจริง ต้องใช้ตัวแปรต่างกัน" },
-          { text: R`เนื่องจาก $\sqrt{mn}$ เป็นจำนวนเต็ม ดังนั้น $mn$ เป็นกำลังสองสมบูรณ์`, why: "เป็นการอ้างข้อสรุปเอง (circular reasoning) — ยังไม่ได้แสดงว่า √(mn) เป็นจำนวนเต็ม" }
-        ],
-        hints: [
-          "เขียน m และ n ตามนิยามของกำลังสองสมบูรณ์ โดยใช้ตัวแปรคนละตัว",
-          "ลองคูณกันแล้วจัดให้อยู่ในรูป (สิ่งหนึ่ง)²"
-        ],
-        rubric: [
-          "ใช้นิยามกำลังสองสมบูรณ์กับ m และ n ด้วยตัวแปรต่างกัน",
-          "จัดรูป mn = (ab)²",
-          "ระบุว่า ab เป็นจำนวนเต็ม"
-        ]
+        hints: ["เขียน m และ n ตามนิยาม โดยใช้ตัวแปรคนละตัว", "ลองคูณแล้วจัดให้อยู่ในรูป (สิ่งหนึ่ง)²"],
+        leanHints: ["ใช้ obtain ⟨a, ha⟩ := hm และ obtain ⟨b, hb⟩ := hn", "เป้าหมายคือ ∃ c, m * n = c ^ 2 — ใช้ exact ⟨a * b, by rw [ha, hb]; ring⟩"]
       },
       {
         id: "d2", source: "slide",
         title: "ผลบวกของจำนวนคี่สองจำนวน",
-        statement: R`จงพิสูจน์ว่า ผลบวกของจำนวนคี่สองจำนวนเป็นจำนวนคู่`,
-        lines: [
-          R`ให้ $a$ และ $b$ เป็นจำนวนคี่ใด ๆ`,
-          R`จะได้ $a = 2k+1$ และ $b = 2m+1$ สำหรับจำนวนเต็ม $k, m$ บางตัว`,
-          R`$a + b = (2k+1) + (2m+1) = 2k + 2m + 2$`,
-          R`$= 2(k + m + 1)$ โดยที่ $k + m + 1$ เป็นจำนวนเต็ม`,
-          R`ดังนั้น $a + b$ เป็นจำนวนคู่ ∎`
+        statement: R`ผลบวกของจำนวนคี่สองจำนวนเป็นจำนวนคู่`,
+        prelude: ["parity"],
+        lean: R`theorem odd_add_odd (a b : ℤ) (ha : IsOdd a) (hb : IsOdd b) :
+    IsEven (a + b) := by
+  sorry`,
+        solution: R`  obtain ⟨k, hk⟩ := ha
+  obtain ⟨m, hm⟩ := hb
+  exact ⟨k + m + 1, by rw [hk, hm]; ring⟩`,
+        paper: [
+          R`$a = 2k+1$ และ $b = 2m+1$ สำหรับจำนวนเต็ม $k, m$`,
+          R`$a + b = 2k + 2m + 2 = 2(k + m + 1)$ ดังนั้นเป็นจำนวนคู่ ∎`
         ],
-        distractors: [
-          { text: R`จะได้ $a = 2k+1$ และ $b = 2k+1$ สำหรับจำนวนเต็ม $k$`, why: "ใช้ k ตัวเดียวกันแปลว่า a = b เสมอ ทำให้พิสูจน์ได้แค่กรณีพิเศษ" },
-          { text: R`ตัวอย่าง $3 + 5 = 8$ เป็นจำนวนคู่ ดังนั้นข้อความเป็นจริง`, why: "ตัวอย่างเดียวพิสูจน์ข้อความ 'สำหรับทุก' ไม่ได้" }
-        ],
-        hints: [
-          "เขียนจำนวนคี่แต่ละตัวในรูป 2(...)+1 ด้วยตัวแปรคนละตัว",
-          "บวกกันแล้วดึง 2 ออกมาเป็นตัวร่วม"
-        ],
-        rubric: [
-          "ใช้นิยามจำนวนคี่กับทั้งสองจำนวน (ตัวแปรต่างกัน)",
-          "จัดรูปเป็น 2 × (จำนวนเต็ม)",
-          "สรุปว่าเป็นจำนวนคู่ตามนิยาม"
-        ]
+        hints: ["เขียนจำนวนคี่แต่ละตัวในรูป 2(...)+1 ด้วยตัวแปรคนละตัว", "บวกกันแล้วดึง 2 ออกเป็นตัวร่วม"],
+        leanHints: ["แตก ha และ hb ด้วย obtain", "พยานของ IsEven (a + b) คือ k + m + 1"]
       },
       {
         id: "d3", source: "slide",
         title: "ผลคูณของจำนวนคี่สองจำนวน",
-        statement: R`จงพิสูจน์ว่า ผลคูณของจำนวนเต็มคี่สองจำนวนใด ๆ เป็นจำนวนคี่`,
-        lines: [
-          R`ให้ $a$ และ $b$ เป็นจำนวนเต็มคี่ใด ๆ`,
-          R`จะได้ $a = 2k+1$ และ $b = 2m+1$ สำหรับจำนวนเต็ม $k, m$`,
-          R`$ab = (2k+1)(2m+1) = 4km + 2k + 2m + 1$`,
-          R`$= 2(2km + k + m) + 1$ โดยที่ $2km + k + m$ เป็นจำนวนเต็ม`,
-          R`ดังนั้น $ab$ เป็นจำนวนคี่ ∎`
-        ],
-        distractors: [
-          { text: R`$ab = (2k+1)(2m+1) = 4km + 1$`, why: "กระจายผิด ขาดพจน์ 2k + 2m" },
-          { text: R`สมมติว่า $ab$ เป็นจำนวนคู่`, why: "นี่คือจุดเริ่มต้นของการพิสูจน์โดยข้อขัดแย้ง ไม่ใช่การพิสูจน์โดยตรง" }
+        statement: R`ผลคูณของจำนวนเต็มคี่สองจำนวนใด ๆ เป็นจำนวนคี่`,
+        prelude: ["parity"],
+        lean: R`theorem odd_mul_odd (a b : ℤ) (ha : IsOdd a) (hb : IsOdd b) :
+    IsOdd (a * b) := by
+  sorry`,
+        solution: R`  obtain ⟨k, hk⟩ := ha
+  obtain ⟨m, hm⟩ := hb
+  exact ⟨2 * k * m + k + m, by rw [hk, hm]; ring⟩`,
+        paper: [
+          R`$a = 2k+1$, $b = 2m+1$`,
+          R`$ab = 4km + 2k + 2m + 1 = 2(2km + k + m) + 1$ ดังนั้นเป็นจำนวนคี่ ∎`
         ],
         hints: ["กระจาย (2k+1)(2m+1) ให้ครบทุกพจน์", "จัดให้อยู่ในรูป 2(...)+1"],
-        rubric: ["ใช้นิยามจำนวนคี่", "กระจายผลคูณถูกต้อง", "จัดรูป 2(จำนวนเต็ม)+1 และสรุป"]
+        leanHints: ["พยานคือ 2 * k * m + k + m", "ring จะจัดรูปทั้งสองข้างให้เอง"]
       },
       {
         id: "d4", source: "slide",
         title: "เศษเท่ากัน ผลต่างหารลงตัว",
-        statement: R`ให้ $n > 0$ จงพิสูจน์ว่า ถ้า $a \,\%\, n = b \,\%\, n$ แล้ว $(a - b) \,\%\, n = 0$`,
-        lines: [
-          R`ให้ $a \,\%\, n = b \,\%\, n = r$`,
-          R`โดย division algorithm จะได้ $a = nq_1 + r$ และ $b = nq_2 + r$ สำหรับจำนวนเต็ม $q_1, q_2$`,
-          R`$a - b = (nq_1 + r) - (nq_2 + r) = n(q_1 - q_2)$`,
-          R`เนื่องจาก $q_1 - q_2$ เป็นจำนวนเต็ม จึงได้ $n \mid (a - b)$`,
-          R`ดังนั้น $(a - b) \,\%\, n = 0$ ∎`
+        statement: R`ถ้า $a \,\%\, n = b \,\%\, n$ แล้ว $(a - b) \,\%\, n = 0$`,
+        prelude: [],
+        lean: R`theorem sub_emod_eq_zero (a b n : ℤ) (h : a % n = b % n) :
+    (a - b) % n = 0 := by
+  sorry`,
+        solution: R`  rw [Int.sub_emod, h, sub_self, Int.zero_emod]`,
+        paper: [
+          R`ให้ $a = nq_1 + r$ และ $b = nq_2 + r$ (division algorithm)`,
+          R`$a - b = n(q_1 - q_2)$ ดังนั้น $(a - b) \,\%\, n = 0$ ∎`
         ],
-        distractors: [
-          { text: R`$a - b = r - r = 0$ ดังนั้น $(a-b) \,\%\, n = 0$`, why: "สับสนระหว่างตัวเลข a, b กับเศษของมัน — a ≠ r โดยทั่วไป" },
-          { text: R`จะได้ $a = nq + r$ และ $b = nq + r$`, why: "ใช้ผลหาร q ตัวเดียวกัน ทำให้ a = b เสมอ ผลหารของ a และ b ไม่จำเป็นต้องเท่ากัน" }
-        ],
-        hints: ["ใช้ division algorithm เขียน a และ b ในรูป n·q + r", "ลบกันแล้วพจน์ r จะหายไป"],
-        rubric: ["เขียน a, b ด้วย division algorithm (ผลหารต่างกัน เศษเท่ากัน)", "แสดง a − b = n(q₁ − q₂)", "สรุปการหารลงตัว"]
+        hints: ["เขียน a และ b ในรูป n·q + r ที่มีเศษ r เท่ากัน", "ลบกันแล้วพจน์ r หายไป"],
+        leanHints: [
+          "ทฤษฎีบท Int.sub_emod : (a - b) % n = (a % n - b % n) % n",
+          "หลัง rw [Int.sub_emod, h] จะเหลือ (b % n - b % n) % n = 0 — ใช้ sub_self และ Int.zero_emod"
+        ]
       }
     ]
   },
@@ -142,94 +186,99 @@ window.PROOF_SECTIONS = [
     th: "การพิสูจน์โดยแย้งสลับที่",
     idea: "สมมติว่าข้อสรุป Y เป็นเท็จ แล้วอนุมานจนได้ว่าสมมติฐาน X เป็นเท็จด้วย (เพราะ X → Y สมมูลกับ ¬Y → ¬X)",
     form: R`$$(X \Rightarrow Y) \;\equiv\; (\neg Y \Rightarrow \neg X)$$`,
-    template: [
-      "เขียนประพจน์แย้งสลับที่ ¬Y → ¬X ให้ชัด (ระวังการปฏิเสธ และ/หรือ)",
-      "สมมติ ¬Y",
-      "พิสูจน์โดยตรงจนได้ ¬X",
-      "สรุปว่า X → Y เป็นจริง ∎"
-    ],
     warn: R`ระวังสับสน: <b>converse</b> คือ $Y \Rightarrow X$ และ <b>inverse</b> คือ $\neg X \Rightarrow \neg Y$ — ทั้งสองแบบ<b>ไม่</b>สมมูลกับประพจน์เดิม`,
+    leanPattern: "contrapose h → rw [not_even_iff_odd] at h ⊢ → พิสูจน์โดยตรง",
     example: {
-      title: "ตัวอย่างจากสไลด์",
+      title: "ตัวอย่างจากสไลด์: n² คู่ ⇒ n คู่",
       statement: R`ให้ $n$ เป็นจำนวนเต็ม ถ้า $n^2$ เป็นจำนวนคู่ แล้ว $n$ เป็นจำนวนคู่`,
-      steps: [
+      paper: [
         R`ประพจน์แย้งสลับที่: ถ้า $n$ ไม่เป็นจำนวนคู่ แล้ว $n^2$ ไม่เป็นจำนวนคู่`,
-        R`สมมติว่า $n$ ไม่เป็นจำนวนคู่ จะได้ $n = 2k+1$ สำหรับจำนวนเต็ม $k$`,
-        R`$n^2 = (2k+1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$ ซึ่งเป็นจำนวนคี่`,
-        R`ดังนั้น $n^2$ ไม่เป็นจำนวนคู่ด้วย การพิสูจน์เสร็จสิ้น ∎`
-      ]
+        R`สมมติ $n = 2k+1$ จะได้ $n^2 = 2(2k^2 + 2k) + 1$ เป็นจำนวนคี่ ∎`
+      ],
+      prelude: ["parity"],
+      lean: R`theorem even_of_sq_even (n : ℤ) (h : IsEven (n ^ 2)) : IsEven n := by
+  -- เปลี่ยนเป็น ¬(n คู่) → ¬(n² คู่)
+  contrapose h
+  -- ¬IsEven คือ IsOdd (ใช้ทฤษฎีบทที่ให้ไว้ด้านบน)
+  rw [not_even_iff_odd] at h ⊢
+  obtain ⟨k, hk⟩ := h
+  exact ⟨2 * k ^ 2 + 2 * k, by rw [hk]; ring⟩`
     },
     exercises: [
       {
         id: "c1", source: "slide",
         title: "ค่าลบของจำนวนคู่",
-        statement: R`จงพิสูจน์โดยแย้งสลับที่ว่า ถ้า $n$ เป็นจำนวนเต็มคู่ แล้ว $-n$ เป็นจำนวนคู่`,
-        lines: [
-          R`ประพจน์แย้งสลับที่: ถ้า $-n$ เป็นจำนวนคี่ แล้ว $n$ เป็นจำนวนคี่`,
-          R`สมมติ $-n$ เป็นจำนวนคี่ จะได้ $-n = 2k+1$ สำหรับจำนวนเต็ม $k$`,
-          R`$n = -2k - 1 = 2(-k-1) + 1$`,
-          R`เนื่องจาก $-k-1$ เป็นจำนวนเต็ม $n$ จึงเป็นจำนวนคี่`,
-          R`ดังนั้นโดยการแย้งสลับที่ ถ้า $n$ เป็นจำนวนคู่ แล้ว $-n$ เป็นจำนวนคู่ ∎`
+        statement: R`ถ้า $n$ เป็นจำนวนเต็มคู่ แล้ว $-n$ เป็นจำนวนคู่ (พิสูจน์โดยแย้งสลับที่)`,
+        prelude: ["parity"],
+        lean: R`theorem neg_even (n : ℤ) (h : IsEven n) : IsEven (-n) := by
+  sorry`,
+        solution: R`  contrapose h
+  rw [not_even_iff_odd] at h ⊢
+  obtain ⟨k, hk⟩ := h
+  exact ⟨-k - 1, by omega⟩`,
+        paper: [
+          R`แย้งสลับที่: ถ้า $-n$ เป็นจำนวนคี่ แล้ว $n$ เป็นจำนวนคี่`,
+          R`$-n = 2k + 1 \Rightarrow n = 2(-k-1) + 1$ เป็นจำนวนคี่ ∎`
         ],
-        distractors: [
-          { text: R`ประพจน์แย้งสลับที่: ถ้า $n$ เป็นจำนวนคี่ แล้ว $-n$ เป็นจำนวนคี่`, why: "นี่คือ inverse (¬X → ¬Y) ไม่ใช่ contrapositive (¬Y → ¬X)" },
-          { text: R`$n = -2k-1$ ซึ่งไม่อยู่ในรูป $2m+1$ จึงไม่เป็นจำนวนคี่`, why: "−2k−1 เขียนเป็น 2(−k−1)+1 ได้ ต้องจัดรูปก่อนสรุป" }
-        ],
-        hints: ["ข้อความเดิม: X = 'n คู่', Y = '−n คู่' ดังนั้น ¬Y → ¬X คือ?", "จาก −n = 2k+1 ให้คูณ −1 ทั้งสองข้าง แล้วจัดรูปให้เป็น 2(...)+1"],
-        rubric: ["เขียน contrapositive ถูกต้อง", "สมมติ ¬Y และใช้นิยามจำนวนคี่", "จัดรูปจนได้ ¬X แล้วสรุปกลับไปยังข้อความเดิม"]
+        hints: ["X = 'n คู่', Y = '−n คู่' ดังนั้น ¬Y → ¬X คือ?", "จาก −n = 2k+1 จัดรูปหา n"],
+        leanHints: ["เริ่มด้วย contrapose h แล้ว rw [not_even_iff_odd] at h ⊢", "พยานคือ -k - 1 และปิดด้วย omega"]
       },
       {
         id: "c2", source: "extra",
         title: "ถ้า 3n + 2 เป็นจำนวนคี่",
-        statement: R`ให้ $n$ เป็นจำนวนเต็ม จงพิสูจน์ว่า ถ้า $3n + 2$ เป็นจำนวนคี่ แล้ว $n$ เป็นจำนวนคี่`,
-        lines: [
-          R`ประพจน์แย้งสลับที่: ถ้า $n$ เป็นจำนวนคู่ แล้ว $3n + 2$ เป็นจำนวนคู่`,
-          R`สมมติ $n$ เป็นจำนวนคู่ จะได้ $n = 2k$ สำหรับจำนวนเต็ม $k$`,
-          R`$3n + 2 = 6k + 2 = 2(3k + 1)$`,
-          R`เนื่องจาก $3k + 1$ เป็นจำนวนเต็ม $3n + 2$ จึงเป็นจำนวนคู่`,
-          R`ดังนั้นโดยการแย้งสลับที่ ถ้า $3n + 2$ เป็นจำนวนคี่ แล้ว $n$ เป็นจำนวนคี่ ∎`
+        statement: R`ถ้า $3n + 2$ เป็นจำนวนคี่ แล้ว $n$ เป็นจำนวนคี่`,
+        prelude: ["parity"],
+        lean: R`theorem odd_of_three_mul_add_two (n : ℤ) (h : IsOdd (3 * n + 2)) :
+    IsOdd n := by
+  sorry`,
+        solution: R`  contrapose h
+  rw [not_odd_iff_even] at h ⊢
+  obtain ⟨k, hk⟩ := h
+  exact ⟨3 * k + 1, by rw [hk]; ring⟩`,
+        paper: [
+          R`แย้งสลับที่: ถ้า $n$ เป็นจำนวนคู่ แล้ว $3n + 2$ เป็นจำนวนคู่`,
+          R`$n = 2k \Rightarrow 3n + 2 = 2(3k + 1)$ ∎`
         ],
-        distractors: [
-          { text: R`ประพจน์แย้งสลับที่: ถ้า $n$ เป็นจำนวนคี่ แล้ว $3n + 2$ เป็นจำนวนคี่`, why: "นี่คือ converse (Y → X) ซึ่งไม่สมมูลกับข้อความเดิม" },
-          { text: R`สมมติ $3n + 2$ เป็นจำนวนคี่ จะได้ $3n + 2 = 2k + 1$`, why: "นี่คือการเริ่มแบบพิสูจน์โดยตรง ซึ่งจะได้ n = (2k−1)/3 ที่ใช้ต่อยาก" }
-        ],
-        hints: ["¬Y คือ 'n ไม่เป็นจำนวนคี่' = 'n เป็นจำนวนคู่'", "แทน n = 2k ลงใน 3n + 2"],
-        rubric: ["เขียน contrapositive ถูกต้อง", "แทนนิยามจำนวนคู่และจัดรูป", "สรุปกลับไปยังข้อความเดิม"]
+        hints: ["¬Y คือ 'n เป็นจำนวนคู่'", "แทน n = 2k ใน 3n + 2"],
+        leanHints: ["คราวนี้ใช้ not_odd_iff_even", "พยานคือ 3 * k + 1"]
       },
       {
         id: "c3", source: "extra",
         title: "ผลคูณเป็นจำนวนคู่",
-        statement: R`ให้ $m, n$ เป็นจำนวนเต็ม จงพิสูจน์ว่า ถ้า $mn$ เป็นจำนวนคู่ แล้ว $m$ เป็นจำนวนคู่ หรือ $n$ เป็นจำนวนคู่`,
-        lines: [
-          R`ประพจน์แย้งสลับที่: ถ้า $m$ เป็นจำนวนคี่ <b>และ</b> $n$ เป็นจำนวนคี่ แล้ว $mn$ เป็นจำนวนคี่`,
-          R`สมมติ $m = 2k+1$ และ $n = 2l+1$ สำหรับจำนวนเต็ม $k, l$`,
-          R`$mn = 4kl + 2k + 2l + 1 = 2(2kl + k + l) + 1$`,
-          R`ดังนั้น $mn$ เป็นจำนวนคี่ กล่าวคือ $mn$ ไม่เป็นจำนวนคู่`,
-          R`โดยการแย้งสลับที่ ถ้า $mn$ เป็นจำนวนคู่ แล้ว $m$ หรือ $n$ เป็นจำนวนคู่ ∎`
-        ],
-        distractors: [
-          { text: R`ประพจน์แย้งสลับที่: ถ้า $m$ เป็นจำนวนคี่ <b>หรือ</b> $n$ เป็นจำนวนคี่ แล้ว $mn$ เป็นจำนวนคี่`, why: "ปฏิเสธผิด: ตาม De Morgan ¬(A ∨ B) ≡ ¬A ∧ ¬B ต้องเปลี่ยน 'หรือ' เป็น 'และ' (และข้อความนี้ก็เป็นเท็จ เช่น 3·2 = 6)" }
+        statement: R`ถ้า $mn$ เป็นจำนวนคู่ แล้ว $m$ เป็นจำนวนคู่ หรือ $n$ เป็นจำนวนคู่`,
+        prelude: ["parity"],
+        lean: R`theorem even_or_even_of_mul (m n : ℤ) (h : IsEven (m * n)) :
+    IsEven m ∨ IsEven n := by
+  sorry`,
+        solution: R`  contrapose h
+  push Not at h
+  rw [not_even_iff_odd, not_even_iff_odd] at h
+  obtain ⟨⟨k, hk⟩, ⟨l, hl⟩⟩ := h
+  rw [not_even_iff_odd]
+  exact ⟨2 * k * l + k + l, by rw [hk, hl]; ring⟩`,
+        paper: [
+          R`แย้งสลับที่: ถ้า $m$ คี่ <b>และ</b> $n$ คี่ แล้ว $mn$ คี่ (De Morgan: $\neg(A \lor B) \equiv \neg A \land \neg B$)`,
+          R`$mn = (2k+1)(2l+1) = 2(2kl + k + l) + 1$ ∎`
         ],
         hints: ["ปฏิเสธ 'm คู่ หรือ n คู่' ด้วยกฎของ De Morgan", "ส่วนที่เหลือเหมือนโจทย์ผลคูณของจำนวนคี่"],
-        rubric: ["ปฏิเสธข้อความ 'หรือ' ได้ถูกต้องเป็น 'และ'", "พิสูจน์ผลคูณของจำนวนคี่เป็นจำนวนคี่", "สรุปกลับไปยังข้อความเดิม"]
+        leanHints: ["หลัง contrapose h ใช้ push Not at h จะได้ ¬IsEven m ∧ ¬IsEven n", "แตก ∧ ด้วย obtain ⟨⟨k, hk⟩, ⟨l, hl⟩⟩ := h"]
       },
       {
         id: "c4", source: "extra",
         title: "อสมการของจำนวนจริง",
-        statement: R`ให้ $x, y$ เป็นจำนวนจริง จงพิสูจน์ว่า ถ้า $x + y \ge 2$ แล้ว $x \ge 1$ หรือ $y \ge 1$`,
-        lines: [
-          R`ประพจน์แย้งสลับที่: ถ้า $x < 1$ และ $y < 1$ แล้ว $x + y < 2$`,
-          R`สมมติ $x < 1$ และ $y < 1$`,
-          R`บวกอสมการทั้งสอง: $x + y < 1 + 1 = 2$`,
-          R`ดังนั้น $x + y \ge 2$ ไม่เป็นจริง`,
-          R`โดยการแย้งสลับที่ ถ้า $x + y \ge 2$ แล้ว $x \ge 1$ หรือ $y \ge 1$ ∎`
+        statement: R`ให้ $x, y$ เป็นจำนวนจริง ถ้า $x + y \ge 2$ แล้ว $x \ge 1$ หรือ $y \ge 1$`,
+        prelude: [],
+        lean: R`theorem one_le_or_one_le (x y : ℝ) (h : x + y ≥ 2) : x ≥ 1 ∨ y ≥ 1 := by
+  sorry`,
+        solution: R`  contrapose! h
+  obtain ⟨hx, hy⟩ := h
+  linarith`,
+        paper: [
+          R`แย้งสลับที่: ถ้า $x < 1$ และ $y < 1$ แล้ว $x + y < 2$`,
+          R`บวกอสมการ: $x + y < 1 + 1 = 2$ ∎`
         ],
-        distractors: [
-          { text: R`ประพจน์แย้งสลับที่: ถ้า $x \le 1$ และ $y \le 1$ แล้ว $x + y \le 2$`, why: "ปฏิเสธอสมการผิด: ¬(x ≥ 1) คือ x < 1 ไม่ใช่ x ≤ 1" },
-          { text: R`ตัวอย่าง $x = 1.5,\ y = 0.5$ ได้ $x + y = 2$ และ $x \ge 1$ จึงเป็นจริง`, why: "ตัวอย่างเดียวไม่ใช่บทพิสูจน์สำหรับทุก x, y" }
-        ],
-        hints: ["¬(x ≥ 1 ∨ y ≥ 1) ≡ (x < 1) ∧ (y < 1)", "บวกอสมการสองข้างเข้าด้วยกัน"],
-        rubric: ["ปฏิเสธทั้ง 'หรือ' และอสมการได้ถูกต้อง", "ใช้สมบัติการบวกอสมการ", "สรุปกลับไปยังข้อความเดิม"]
+        hints: ["¬(x ≥ 1 ∨ y ≥ 1) ≡ x < 1 ∧ y < 1", "บวกอสมการสองข้างเข้าด้วยกัน"],
+        leanHints: ["contrapose! h (มี !) จะดัน ¬ เข้าข้างในให้อัตโนมัติ", "ปิดด้วย linarith"]
       }
     ]
   },
@@ -239,80 +288,99 @@ window.PROOF_SECTIONS = [
     id: "contradiction",
     name: "Proof by Contradiction",
     th: "การพิสูจน์โดยข้อขัดแย้ง",
-    idea: "สมมติทั้งว่า X เป็นจริงและ Y เป็นเท็จ แล้วอนุมานจนเกิดข้อขัดแย้ง (logical fallacy) จึงสรุปว่า Y ต้องเป็นจริง",
+    idea: "สมมติทั้งว่า X เป็นจริงและ Y เป็นเท็จ แล้วอนุมานจนเกิดข้อขัดแย้ง จึงสรุปว่า Y ต้องเป็นจริง",
     form: R`$$(X \land \neg Y) \Rightarrow \bot \quad\therefore\quad X \Rightarrow Y$$`,
-    template: [
-      "สมมติเพื่อหาข้อขัดแย้งว่า X จริงและ ¬Y จริง",
-      "อนุมานทีละขั้น",
-      "ชี้ให้เห็นข้อขัดแย้ง (ขัดกับสมมติฐาน หรือขัดกับความจริงที่รู้)",
-      "สรุปว่าข้อสมมติผิด ดังนั้น Y จริง ∎"
-    ],
+    leanPattern: "by_contra h → (push Not at h) → อนุมานจนได้สิ่งที่ขัดกัน → omega / linarith / exact",
     example: {
-      title: "ตัวอย่างจากสไลด์: √2 เป็นจำนวนอตรรกยะ",
-      statement: R`จงพิสูจน์ว่า $\sqrt{2}$ เป็นจำนวนอตรรกยะ`,
-      steps: [
-        R`สมมติเพื่อหาข้อขัดแย้งว่า $\sqrt2$ เป็นจำนวนตรรกยะ`,
-        R`จะมีจำนวนเต็ม $p, q$ ที่ไม่มีตัวหารร่วม (เกิน 1) ซึ่ง $\sqrt2 = p/q$`,
-        R`$2 = p^2/q^2 \;\Rightarrow\; 2q^2 = p^2$ ดังนั้น $p^2$ เป็นจำนวนคู่ จึงได้ $p$ เป็นจำนวนคู่`,
-        R`ให้ $p = 2k$ จะได้ $2q^2 = 4k^2 \Rightarrow q^2 = 2k^2$ ดังนั้น $q^2$ เป็นจำนวนคู่ จึงได้ $q$ เป็นจำนวนคู่`,
-        R`$p$ และ $q$ มีตัวหารร่วมคือ 2 ขัดแย้งกับที่สมมติไว้ ดังนั้น $\sqrt2$ เป็นจำนวนอตรรกยะ ∎`
-      ]
+      title: "ตัวอย่างจากสไลด์: n² คู่ ⇒ n คู่ (โดยข้อขัดแย้ง)",
+      statement: R`ให้ $n$ เป็นจำนวนเต็ม ถ้า $n^2$ เป็นจำนวนคู่ แล้ว $n$ เป็นจำนวนคู่ <br><span class="muted">(สไลด์ยังมีตัวอย่าง √2 เป็นอตรรกยะ ซึ่งใน Mathlib มีชื่อว่า <code>irrational_sqrt_two</code>)</span>`,
+      paper: [
+        R`สมมติว่า $n^2$ เป็นจำนวนคู่ แต่ $n$ เป็นจำนวนคี่: $n = 2k + 1$, $n^2 = 2m$`,
+        R`$2m = n^2 = 2(2k^2 + 2k) + 1$ — จำนวนคู่เท่ากับจำนวนคี่ ขัดแย้ง ∎`
+      ],
+      prelude: ["parity"],
+      lean: R`theorem even_of_sq_even' (n : ℤ) (h : IsEven (n ^ 2)) : IsEven n := by
+  -- สมมติ hn : ¬(n คู่) แล้วต้องหาข้อขัดแย้ง
+  by_contra hn
+  rw [not_even_iff_odd] at hn
+  obtain ⟨k, hk⟩ := hn
+  obtain ⟨m, hm⟩ := h
+  -- 2(2k² + 2k) + 1 = 2m : คี่ = คู่
+  have h2 : 2 * (2 * k ^ 2 + 2 * k) + 1 = 2 * m := by rw [← hm, hk]; ring
+  omega`
     },
     exercises: [
       {
         id: "x1", source: "slide",
         title: "อสมการ AM–GM",
-        statement: R`ให้ $x, y$ เป็นจำนวนจริงที่ไม่เป็นลบ จงพิสูจน์ว่า $\dfrac{x + y}{2} \ge \sqrt{xy}$`,
-        lines: [
-          R`สมมติเพื่อหาข้อขัดแย้งว่า $\dfrac{x+y}{2} < \sqrt{xy}$`,
-          R`คูณ 2 ทั้งสองข้าง: $x + y < 2\sqrt{xy}$`,
-          R`ทั้งสองข้างไม่เป็นลบ จึงยกกำลังสองได้: $(x + y)^2 < 4xy$`,
-          R`$x^2 + 2xy + y^2 < 4xy \;\Rightarrow\; x^2 - 2xy + y^2 < 0$`,
-          R`นั่นคือ $(x - y)^2 < 0$ ซึ่งขัดแย้งกับ $(x-y)^2 \ge 0$ สำหรับทุกจำนวนจริง`,
-          R`ดังนั้นข้อสมมติผิด จึงได้ $\dfrac{x+y}{2} \ge \sqrt{xy}$ ∎`
+        statement: R`ให้ $x, y \ge 0$ จงพิสูจน์ว่า $\dfrac{x + y}{2} \ge \sqrt{xy}$`,
+        prelude: [],
+        lean: R`theorem am_gm (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    (x + y) / 2 ≥ Real.sqrt (x * y) := by
+  sorry`,
+        solution: R`  by_contra h
+  push Not at h
+  have hpos : 0 ≤ (x + y) / 2 := by positivity
+  nlinarith [mul_self_lt_mul_self hpos h, Real.mul_self_sqrt (mul_nonneg hx hy),
+    sq_nonneg (x - y)]`,
+        paper: [
+          R`สมมติ $\frac{x+y}{2} < \sqrt{xy}$ ทั้งสองข้างไม่เป็นลบ ยกกำลังสอง: $\frac{(x+y)^2}{4} < xy$`,
+          R`$x^2 - 2xy + y^2 < 0$ คือ $(x - y)^2 < 0$ ขัดแย้งกับ $(x-y)^2 \ge 0$ ∎`
         ],
-        distractors: [
-          { text: R`สมมติเพื่อหาข้อขัดแย้งว่า $\dfrac{x+y}{2} \le \sqrt{xy}$`, why: "ปฏิเสธผิด: ¬(A ≥ B) คือ A < B ไม่ใช่ A ≤ B" },
-          { text: R`ลองแทน $x = 1,\ y = 4$: $2.5 \ge 2$ เป็นจริง จึงพิสูจน์เสร็จ`, why: "ตัวอย่างไม่ใช่บทพิสูจน์สำหรับทุก x, y" }
-        ],
-        hints: ["ปฏิเสธ ≥ ให้ถูกต้อง", "พยายามทำให้เกิดกำลังสองสมบูรณ์ (x − y)²", "กำลังสองของจำนวนจริงเป็นลบได้ไหม?"],
-        rubric: ["สมมติการปฏิเสธข้อสรุปได้ถูกต้อง", "ยกกำลังสองโดยระบุเหตุผลว่าทั้งสองข้างไม่เป็นลบ", "ได้ (x − y)² < 0 และชี้ข้อขัดแย้ง"]
+        hints: ["ปฏิเสธ ≥ ให้ถูก: ได้ <", "ทำให้เกิด (x − y)²"],
+        leanHints: [
+          "by_contra h แล้ว push Not at h จะได้ h : (x + y) / 2 < √(x * y)",
+          "mul_self_lt_mul_self : 0 ≤ a → a < b → a * a < b * b",
+          "Real.mul_self_sqrt : 0 ≤ a → √a * √a = a — ส่งทั้งหมดให้ nlinarith พร้อม sq_nonneg (x - y)"
+        ]
       },
       {
         id: "x2", source: "slide",
         title: "จำนวนเฉพาะมีอนันต์ตัว",
-        statement: R`จงพิสูจน์ว่า $|\{\text{จำนวนเฉพาะ}\}| = \infty$ (จำนวนเฉพาะมีอยู่อนันต์ตัว)`,
-        lines: [
-          R`สมมติเพื่อหาข้อขัดแย้งว่ามีจำนวนเฉพาะอยู่จำกัด คือ $p_1, p_2, \dots, p_k$ เท่านั้น`,
-          R`ให้ $N = p_1 p_2 \cdots p_k + 1$ ซึ่ง $N > 1$`,
-          R`ดังนั้น $N$ มีตัวประกอบเฉพาะอย่างน้อยหนึ่งตัว ซึ่งต้องเป็น $p_i$ ตัวใดตัวหนึ่ง`,
-          R`$p_i \mid N$ และ $p_i \mid p_1 p_2 \cdots p_k$ จึงได้ $p_i \mid N - p_1 \cdots p_k = 1$`,
-          R`แต่ไม่มีจำนวนเฉพาะใดหาร 1 ลงตัว เกิดข้อขัดแย้ง`,
-          R`ดังนั้นจำนวนเฉพาะมีอยู่อนันต์ตัว ∎`
+        statement: R`จำนวนเฉพาะมีอยู่อนันต์ตัว — ใน Lean เขียนเป็น “ทุก $n$ มีจำนวนเฉพาะ $p \ge n$”`,
+        prelude: [],
+        lean: R`theorem exists_prime_ge (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p := by
+  sorry`,
+        solution: R`  have hN : n.factorial + 1 ≠ 1 := by
+    have := Nat.factorial_pos n
+    omega
+  have hp : (n.factorial + 1).minFac.Prime := Nat.minFac_prime hN
+  refine ⟨(n.factorial + 1).minFac, ?_, hp⟩
+  by_contra hlt
+  push Not at hlt
+  have h1 : (n.factorial + 1).minFac ∣ n.factorial :=
+    (Nat.Prime.dvd_factorial hp).mpr hlt.le
+  have h2 : (n.factorial + 1).minFac ∣ n.factorial + 1 := Nat.minFac_dvd _
+  have h3 : (n.factorial + 1).minFac ∣ 1 := (Nat.dvd_add_right h1).mp h2
+  exact hp.one_lt.ne' (Nat.dvd_one.mp h3)`,
+        paper: [
+          R`ให้ $N = n! + 1$ และ $p$ เป็นตัวประกอบเฉพาะที่น้อยที่สุดของ $N$`,
+          R`สมมติ $p < n$ จะได้ $p \mid n!$ และ $p \mid N$ จึง $p \mid 1$ ขัดแย้ง ดังนั้น $p \ge n$ ∎`,
+          R`<span class="muted">(เป็นแนวคิดเดียวกับในสไลด์ที่ใช้ $p_1 p_2 \cdots p_k + 1$)</span>`
         ],
-        distractors: [
-          { text: R`$N$ เป็นจำนวนเฉพาะเสมอ`, why: "ไม่จริง เช่น 2·3·5·7·11·13 + 1 = 30031 = 59 · 509 — ที่ถูกคือ N มีตัวประกอบเฉพาะ" },
-          { text: R`สมมติเพื่อหาข้อขัดแย้งว่ามีจำนวนเฉพาะอยู่อนันต์ตัว`, why: "นี่คือการสมมติข้อสรุปเอง ต้องสมมติการปฏิเสธ (มีจำกัด)" }
-        ],
-        hints: ["สมมติให้มีจำนวนเฉพาะจำกัด แล้วลองสร้างจำนวนใหม่จากผลคูณทั้งหมด", "ถ้า d หาร a และ b ลงตัว แล้ว d หาร a − b ลงตัว"],
-        rubric: ["สมมติการปฏิเสธ (มีจำกัด) และตั้งชื่อจำนวนเฉพาะทั้งหมด", "สร้าง N = ผลคูณ + 1", "ใช้การหารลงตัวจนได้ข้อขัดแย้ง p | 1"]
+        hints: ["พิจารณา N = n! + 1", "ถ้า d หาร a และ a + 1 ลงตัว แล้ว d หาร 1 ลงตัว"],
+        leanHints: [
+          "Nat.minFac_prime : N ≠ 1 → (Nat.minFac N).Prime",
+          "Nat.Prime.dvd_factorial : p.Prime → (p ∣ n! ↔ p ≤ n)",
+          "Nat.dvd_add_right : k ∣ m → (k ∣ m + n ↔ k ∣ n)"
+        ]
       },
       {
         id: "x3", source: "extra",
         title: "สมการที่ไม่มีคำตอบเป็นจำนวนเต็ม",
-        statement: R`จงพิสูจน์ว่า ไม่มีจำนวนเต็ม $a, b$ ที่ทำให้ $18a + 6b = 1$`,
-        lines: [
-          R`สมมติเพื่อหาข้อขัดแย้งว่ามีจำนวนเต็ม $a, b$ ที่ $18a + 6b = 1$`,
-          R`$18a + 6b = 6(3a + b)$ ดังนั้น $6(3a + b) = 1$`,
-          R`จะได้ $3a + b = \tfrac{1}{6}$`,
-          R`แต่ $3a + b$ เป็นจำนวนเต็ม ขณะที่ $\tfrac16$ ไม่ใช่จำนวนเต็ม เกิดข้อขัดแย้ง`,
-          R`ดังนั้นไม่มีจำนวนเต็ม $a, b$ ที่ $18a + 6b = 1$ ∎`
+        statement: R`ไม่มีจำนวนเต็ม $a, b$ ที่ทำให้ $18a + 6b = 1$`,
+        prelude: [],
+        lean: R`theorem no_int_solution : ¬ ∃ a b : ℤ, 18 * a + 6 * b = 1 := by
+  sorry`,
+        solution: R`  rintro ⟨a, b, h⟩
+  have h6 : 6 * (3 * a + b) = 1 := by linarith
+  omega`,
+        paper: [
+          R`สมมติมี $a, b$ ที่ $18a + 6b = 1$ จะได้ $6(3a + b) = 1$`,
+          R`ด้านซ้ายหารด้วย 6 ลงตัว แต่ 1 หารด้วย 6 ไม่ลงตัว ขัดแย้ง ∎`
         ],
-        distractors: [
-          { text: R`ลอง $a = 0, b = 0$ และ $a = 1, b = 1$ ไม่ได้ 1 จึงไม่มีคำตอบ`, why: "ลองไม่กี่ค่าไม่ครอบคลุมจำนวนเต็มทั้งหมด" }
-        ],
-        hints: ["ดึงตัวร่วม 6 ออกมา", "จำนวนเต็มคูณ 6 ได้ 1 ได้หรือไม่?"],
-        rubric: ["สมมติการปฏิเสธ (มี a, b)", "ดึงตัวร่วมและได้ 3a + b = 1/6", "ชี้ข้อขัดแย้งเรื่องความเป็นจำนวนเต็ม"]
+        hints: ["ดึงตัวร่วม 6 ออกมา"],
+        leanHints: ["เป้าหมาย ¬ ∃ … คือ (∃ …) → False — ใช้ rintro ⟨a, b, h⟩", "omega ปิดได้เมื่อเห็น 6 * (…) = 1"]
       }
     ]
   },
@@ -323,107 +391,110 @@ window.PROOF_SECTIONS = [
     name: "Proof by Cases and Examples",
     th: "การพิสูจน์แบบแยกกรณีและยกตัวอย่าง",
     idea: "แบ่งเป็นหลายกรณีโดยต้องครอบคลุมทุกกรณี · ข้อความ 'มีอยู่' (∃) พิสูจน์ด้วยตัวอย่าง · ข้อความ 'สำหรับทุก' (∀) หักล้างด้วยตัวอย่างค้าน",
-    form: R`$$\big[(C_1 \lor C_2 \lor \cdots \lor C_m) \land \textstyle\bigwedge_i (C_i \Rightarrow Y)\big] \Rightarrow Y \qquad P(a) \Rightarrow \exists x\,P(x) \qquad \neg P(a) \Rightarrow \neg\forall x\,P(x)$$`,
-    template: [
-      "แยกกรณี C₁, C₂, … ที่ครอบคลุมทุกความเป็นไปได้",
-      "พิสูจน์ Y ในแต่ละกรณี",
-      "สรุปว่าครอบคลุมทุกกรณี ∎",
-      "(∃) เลือกค่าเฉพาะแล้วตรวจสอบ · (หักล้าง ∀) หาตัวอย่างค้านหนึ่งตัว"
-    ],
+    form: R`$$\big[(C_1 \lor C_2) \land (C_1 \Rightarrow Y) \land (C_2 \Rightarrow Y)\big] \Rightarrow Y \qquad P(a) \Rightarrow \exists x\,P(x)$$`,
+    leanPattern: "rcases … with h | h / by_cases / interval_cases · ∃ ใช้ ⟨ตัวอย่าง, by norm_num⟩",
     example: {
-      title: "ตัวอย่างจากสไลด์",
+      title: "ตัวอย่างจากสไลด์: |x²| = |x|²",
       statement: R`สำหรับทุกจำนวนจริง $x$, $|x^2| = |x|^2$`,
-      steps: [
-        R`แยกเป็น 2 กรณี: $x \ge 0$ และ $x < 0$ (ครอบคลุมจำนวนจริงทั้งหมด)`,
+      paper: [
         R`กรณี $x \ge 0$: $|x^2| = x^2 = |x|^2$`,
-        R`กรณี $x < 0$: $|x^2| = x^2 = (-x)^2 = |x|^2$`,
-        R`ทั้งสองกรณีเป็นจริง ดังนั้น $|x^2| = |x|^2$ ทุกจำนวนจริง $x$ ∎`
-      ]
+        R`กรณี $x < 0$: $|x^2| = x^2 = (-x)^2 = |x|^2$ ∎`
+      ],
+      prelude: [],
+      lean: R`theorem abs_sq' (x : ℝ) : |x ^ 2| = |x| ^ 2 := by
+  -- แยกกรณี x ≥ 0 หรือ x < 0
+  rcases le_or_gt 0 x with h | h
+  · rw [abs_of_nonneg h, abs_of_nonneg (by positivity)]
+  · rw [abs_of_neg h, abs_of_nonneg (by positivity)]
+    ring`
     },
     exercises: [
       {
         id: "k1", source: "slide",
         title: "ตรวจทุกกรณีในโดเมนจำกัด",
-        statement: R`จงพิสูจน์ว่า $(n + 1)^2 \ge 2^n$ สำหรับทุกจำนวนเต็ม $n$ ที่ $0 \le n \le 5$`,
-        lines: [
-          R`โดเมนมีเพียง $n \in \{0, 1, 2, 3, 4, 5\}$ จึงตรวจทุกกรณีได้ (proof by exhaustion)`,
-          R`$n=0:\ 1 \ge 1,\quad n=1:\ 4 \ge 2,\quad n=2:\ 9 \ge 4$`,
-          R`$n=3:\ 16 \ge 8,\quad n=4:\ 25 \ge 16,\quad n=5:\ 36 \ge 32$`,
-          R`อสมการเป็นจริงทุกกรณี ดังนั้นข้อความเป็นจริง ∎`
+        statement: R`$(n + 1)^2 \ge 2^n$ สำหรับทุกจำนวนเต็ม $0 \le n \le 5$`,
+        prelude: [],
+        lean: R`theorem sq_ge_two_pow : ∀ n : ℕ, n ≤ 5 → 2 ^ n ≤ (n + 1) ^ 2 := by
+  sorry`,
+        solution: R`  intro n hn
+  interval_cases n <;> norm_num`,
+        paper: [
+          R`$n=0:\ 1 \ge 1,\ n=1:\ 4 \ge 2,\ n=2:\ 9 \ge 4$`,
+          R`$n=3:\ 16 \ge 8,\ n=4:\ 25 \ge 16,\ n=5:\ 36 \ge 32$ ∎`
         ],
-        swap: [[1, 2]],
-        distractors: [
-          { text: R`ตรวจ $n = 0, 1, 2$ เป็นจริง จึงสรุปว่าเป็นจริงทุก $n$ ในช่วง`, why: "ต้องตรวจครบทุกกรณีในโดเมน ห้ามข้าม" },
-          { text: R`$n=5:\ 36 \ge 25$`, why: "คำนวณ 2⁵ ผิด (2⁵ = 32 ไม่ใช่ 5² = 25)" }
-        ],
-        hints: ["โดเมนมีกี่ค่า? ตรวจทีละค่าได้เลย"],
-        rubric: ["ระบุว่าเป็นการตรวจทุกกรณี", "คำนวณครบทั้ง 6 ค่าถูกต้อง", "สรุป"]
+        hints: ["โดเมนมีกี่ค่า? ตรวจทีละค่า"],
+        leanHints: ["intro n hn แล้ว interval_cases n", "ใช้ <;> norm_num เพื่อปิดทุกกรณีพร้อมกัน"]
       },
       {
         id: "k2", source: "slide",
         title: "พิสูจน์การมีอยู่",
-        statement: R`จงแสดงว่า มีจำนวนเต็ม $n$ บางตัวที่ $(n + 1)^2 \ge 2^n$`,
-        lines: [
-          R`เป็นข้อความเชิงมีอยู่ ($\exists$) จึงพอที่จะหาตัวอย่างเพียงหนึ่งตัว`,
-          R`เลือก $n = 1$`,
-          R`$(1 + 1)^2 = 4 \ge 2^1 = 2$ เป็นจริง ดังนั้นมี $n$ ดังกล่าว ∎`
-        ],
-        distractors: [
-          { text: R`ต้องตรวจสอบให้ครบทุกจำนวนเต็ม $n$`, why: "ข้อความ ∃ ต้องการเพียงตัวอย่างเดียว" },
-          { text: R`เลือก $n = 10$: $121 \ge 1024$`, why: "121 < 1024 ค่านี้ใช้ไม่ได้" }
-        ],
-        hints: ["ข้อความ 'มีอยู่' ต้องการตัวอย่างกี่ตัว?"],
-        rubric: ["ระบุว่าเป็นข้อความ ∃", "ให้ตัวอย่างที่ถูกต้องพร้อมตรวจสอบ"]
+        statement: R`มีจำนวนเต็ม $n$ บางตัวที่ $(n + 1)^2 \ge 2^n$`,
+        prelude: [],
+        lean: R`theorem exists_sq_ge_two_pow : ∃ n : ℕ, 2 ^ n ≤ (n + 1) ^ 2 := by
+  sorry`,
+        solution: R`  exact ⟨1, by norm_num⟩`,
+        paper: [R`เลือก $n = 1$: $(1+1)^2 = 4 \ge 2$ ∎`],
+        hints: ["ข้อความ ∃ ต้องการตัวอย่างเพียงหนึ่งตัว"],
+        leanHints: ["ใช้ use 1 แล้ว norm_num หรือ exact ⟨1, by norm_num⟩"]
       },
       {
         id: "k3", source: "slide",
-        title: "x^y เป็นตรรกยะ (non-constructive)",
-        statement: R`จงพิสูจน์ว่า มีจำนวนอตรรกยะ $x$ และ $y$ ที่ทำให้ $x^y$ เป็นจำนวนตรรกยะ`,
-        lines: [
-          R`พิจารณา $\sqrt2^{\sqrt2}$ ซึ่งเป็นจำนวนตรรกยะหรืออตรรกยะอย่างใดอย่างหนึ่ง`,
-          R`กรณีที่ 1: ถ้า $\sqrt2^{\sqrt2}$ เป็นตรรกยะ เลือก $x = y = \sqrt2$ (อตรรกยะทั้งคู่) ก็ได้ตามต้องการ`,
-          R`กรณีที่ 2: ถ้า $\sqrt2^{\sqrt2}$ เป็นอตรรกยะ เลือก $x = \sqrt2^{\sqrt2}$ และ $y = \sqrt2$`,
-          R`จะได้ $x^y = \big(\sqrt2^{\sqrt2}\big)^{\sqrt2} = \sqrt2^{\sqrt2 \cdot \sqrt2} = \sqrt2^{\,2} = 2$ เป็นจำนวนตรรกยะ`,
-          R`ทั้งสองกรณีมี $x, y$ อตรรกยะที่ $x^y$ เป็นตรรกยะ ∎`
+        title: "xʸ เป็นตรรกยะ (non-constructive)",
+        statement: R`มีจำนวนอตรรกยะ $x$ และ $y$ ที่ทำให้ $x^y$ เป็นจำนวนตรรกยะ`,
+        prelude: [],
+        lean: R`theorem exists_irrational_rpow :
+    ∃ x y : ℝ, Irrational x ∧ Irrational y ∧ ¬ Irrational (x ^ y) := by
+  sorry`,
+        solution: R`  by_cases h : Irrational (Real.sqrt 2 ^ Real.sqrt 2)
+  · refine ⟨Real.sqrt 2 ^ Real.sqrt 2, Real.sqrt 2, h, irrational_sqrt_two, ?_⟩
+    rw [← Real.rpow_mul (Real.sqrt_nonneg 2),
+      Real.mul_self_sqrt (by norm_num : (0:ℝ) ≤ 2),
+      Real.rpow_two, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 2)]
+    exact fun h2 => h2 ⟨2, by norm_num⟩
+  · exact ⟨Real.sqrt 2, Real.sqrt 2, irrational_sqrt_two, irrational_sqrt_two, h⟩`,
+        paper: [
+          R`แยกกรณีว่า $\sqrt2^{\sqrt2}$ เป็นอตรรกยะหรือไม่`,
+          R`ถ้าไม่เป็น: เลือก $x = y = \sqrt2$ ก็เสร็จ`,
+          R`ถ้าเป็น: เลือก $x = \sqrt2^{\sqrt2}$, $y = \sqrt2$ จะได้ $x^y = \sqrt2^{2} = 2$ ∎`
         ],
-        distractors: [
-          { text: R`$\sqrt2^{\sqrt2}$ เป็นจำนวนตรรกยะแน่นอน จึงเลือก $x = y = \sqrt2$`, why: "อ้างโดยไม่มีหลักฐาน — จุดเด่นของบทพิสูจน์นี้คือไม่ต้องรู้ว่า √2^√2 เป็นแบบไหน" }
-        ],
-        hints: ["ใช้ √2 (ซึ่งรู้แล้วว่าอตรรกยะ) และแยกกรณีว่า √2^√2 เป็นตรรกยะหรือไม่", "(a^b)^c = a^(bc)"],
-        rubric: ["แยกสองกรณีที่ครอบคลุม", "ให้ x, y ในแต่ละกรณีและตรวจว่าอตรรกยะ", "คำนวณ (√2^√2)^√2 = 2"]
+        hints: ["แยกกรณีว่า √2^√2 เป็นอตรรกยะหรือไม่", "(a^b)^c = a^(bc)"],
+        leanHints: [
+          "by_cases h : Irrational (Real.sqrt 2 ^ Real.sqrt 2)",
+          "irrational_sqrt_two : Irrational √2 มีให้ใน Mathlib",
+          "Real.rpow_mul : 0 ≤ x → x ^ (y * z) = (x ^ y) ^ z",
+          "Irrational x นิยามว่า x ∉ Set.range (ℚ → ℝ) ดังนั้น ¬Irrational 2 พิสูจน์ด้วย fun h2 => h2 ⟨2, by norm_num⟩"
+        ]
       },
       {
         id: "k4", source: "extra",
         title: "n² + n เป็นจำนวนคู่",
-        statement: R`จงพิสูจน์ว่า $n^2 + n$ เป็นจำนวนคู่ สำหรับทุกจำนวนเต็ม $n$`,
-        lines: [
-          R`เขียน $n^2 + n = n(n + 1)$ และแยกกรณีตาม $n$ เป็นจำนวนคู่หรือคี่`,
-          R`กรณี $n$ คู่: $n = 2k$ จะได้ $n(n+1) = 2k(2k+1) = 2[k(2k+1)]$ เป็นจำนวนคู่`,
-          R`กรณี $n$ คี่: $n = 2k+1$ จะได้ $n(n+1) = (2k+1)(2k+2) = 2[(2k+1)(k+1)]$ เป็นจำนวนคู่`,
-          R`ทุกจำนวนเต็มเป็นคู่หรือคี่ จึงครอบคลุมทุกกรณี ดังนั้น $n^2 + n$ เป็นจำนวนคู่ ∎`
+        statement: R`$n^2 + n$ เป็นจำนวนคู่ สำหรับทุกจำนวนเต็ม $n$`,
+        prelude: ["parity"],
+        lean: R`theorem sq_add_self_even (n : ℤ) : IsEven (n ^ 2 + n) := by
+  sorry`,
+        solution: R`  rcases even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩
+  · exact ⟨2 * k ^ 2 + k, by rw [hk]; ring⟩
+  · exact ⟨2 * k ^ 2 + 3 * k + 1, by rw [hk]; ring⟩`,
+        paper: [
+          R`กรณี $n = 2k$: $n^2 + n = 2(2k^2 + k)$`,
+          R`กรณี $n = 2k+1$: $n^2 + n = 2(2k^2 + 3k + 1)$ — ครอบคลุมทุกกรณี ∎`
         ],
-        swap: [[1, 2]],
-        distractors: [
-          { text: R`แยกกรณี $n > 0$ และ $n < 0$`, why: "ไม่ครอบคลุม n = 0 และการแยกตามเครื่องหมายไม่ช่วยเรื่องความเป็นคู่/คี่" }
-        ],
-        hints: ["แยกตัวประกอบ n² + n", "แยกกรณีตามภาวะคู่/คี่ของ n"],
-        rubric: ["แยกกรณีที่ครอบคลุม (คู่/คี่)", "แสดงแต่ละกรณีอยู่ในรูป 2(จำนวนเต็ม)", "ระบุว่าครอบคลุมทุกกรณี"]
+        hints: ["แยกกรณีตามภาวะคู่/คี่ของ n"],
+        leanHints: ["ใช้ทฤษฎีบท even_or_odd n ที่ให้ไว้ด้านบน", "rcases even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩"]
       },
       {
         id: "k5", source: "extra",
         title: "หักล้างด้วยตัวอย่างค้าน",
-        statement: R`จงแสดงว่าข้อความ “สำหรับทุกจำนวนเต็มบวก $n$, $n^2 + n + 41$ เป็นจำนวนเฉพาะ” เป็นเท็จ`,
-        lines: [
-          R`การหักล้างข้อความ $\forall$ ทำได้ด้วยตัวอย่างค้าน (counterexample) เพียงหนึ่งตัว`,
-          R`เลือก $n = 40$`,
-          R`$40^2 + 40 + 41 = 1600 + 81 = 1681 = 41^2$`,
-          R`$1681$ ไม่เป็นจำนวนเฉพาะ ดังนั้นข้อความเป็นเท็จ ∎`
-        ],
-        distractors: [
-          { text: R`ตรวจ $n = 1$ ถึง $n = 39$ ได้จำนวนเฉพาะทั้งหมด จึงเป็นจริง`, why: "ตัวอย่างที่เป็นจริงจำนวนมากก็พิสูจน์ ∀ ไม่ได้" }
-        ],
-        hints: ["ลอง n ที่ทำให้ทุกพจน์มีตัวประกอบ 41", "ลอง n = 40 หรือ n = 41"],
-        rubric: ["ระบุว่าใช้ตัวอย่างค้าน", "ให้ตัวอย่างค้านที่ถูกต้องพร้อมแสดงว่าไม่ใช่จำนวนเฉพาะ"]
+        statement: R`ข้อความ “สำหรับทุกจำนวนธรรมชาติ $n$, $n^2 + n + 41$ เป็นจำนวนเฉพาะ” เป็นเท็จ`,
+        prelude: [],
+        lean: R`theorem not_all_prime : ¬ ∀ n : ℕ, Nat.Prime (n ^ 2 + n + 41) := by
+  sorry`,
+        solution: R`  intro h
+  have h40 := h 40
+  norm_num at h40`,
+        paper: [R`ตัวอย่างค้าน $n = 40$: $40^2 + 40 + 41 = 1681 = 41^2$ ไม่เป็นจำนวนเฉพาะ ∎`],
+        hints: ["ลอง n ที่ทำให้ทุกพจน์มีตัวประกอบ 41"],
+        leanHints: ["intro h แล้ว have h40 := h 40", "norm_num at h40 จะตรวจได้ว่า 1681 ไม่เป็นจำนวนเฉพาะ"]
       }
     ]
   },
@@ -433,164 +504,159 @@ window.PROOF_SECTIONS = [
     id: "induction",
     name: "Proof by Induction",
     th: "การพิสูจน์โดยอุปนัยเชิงคณิตศาสตร์",
-    idea: "1) ตั้ง P(n) (inductive hypothesis)  2) พิสูจน์ขั้นฐาน (base case)  3) พิสูจน์ขั้นอุปนัย P(k) → P(k+1)",
+    idea: "1) ตั้ง P(n)  2) พิสูจน์ขั้นฐาน (base case)  3) พิสูจน์ขั้นอุปนัย P(k) → P(k+1)",
     form: R`$$\big[P(b) \land \forall k \ge b\,\big(P(k) \Rightarrow P(k+1)\big)\big] \Rightarrow \forall n \ge b,\ P(n)$$`,
-    template: [
-      "ให้ P(n): ... (ข้อความที่ต้องการพิสูจน์)",
-      "ขั้นฐาน: แสดงว่า P(b) จริง",
-      "ขั้นอุปนัย: สมมติ P(k) จริง สำหรับ k ≥ b",
-      "ใช้สมมติฐานอุปนัยแสดงว่า P(k+1) จริง",
-      "สรุปโดยหลักอุปนัยเชิงคณิตศาสตร์ ∎"
-    ],
+    leanPattern: "induction n with | zero => … | succ k ih => rw [Finset.sum_range_succ, ih]; ring",
     example: {
-      title: "ตัวอย่างจากสไลด์",
-      statement: R`สำหรับทุก $n \ge 1$, $1 + 2 + \cdots + n = \dfrac{n(n+1)}{2}$`,
-      steps: [
-        R`ให้ $P(n)$: $1 + 2 + 3 + \cdots + n = \dfrac{n(n+1)}{2}$`,
-        R`ขั้นฐาน $P(1)$: $1 = \dfrac{1(1+1)}{2}$ เป็นจริง`,
-        R`ขั้นอุปนัย: สมมติ $P(k)$ จริง แล้ว $1 + 2 + \cdots + k + (k+1) = \dfrac{k(k+1)}{2} + (k+1)$`,
-        R`$= \dfrac{k(k+1) + 2(k+1)}{2} = \dfrac{(k+1)(k+2)}{2}$ ดังนั้น $P(k+1)$ จริง ∎`
-      ]
+      title: "ตัวอย่างจากสไลด์: 1 + 2 + … + n = n(n+1)/2",
+      statement: R`$2(0 + 1 + 2 + \cdots + n) = n(n+1)$ <span class="muted">(คูณ 2 เพื่อเลี่ยงการหารในจำนวนธรรมชาติ)</span>`,
+      paper: [
+        R`ขั้นฐาน $n = 0$: $0 = 0$`,
+        R`ขั้นอุปนัย: $2(\cdots + k + (k+1)) = k(k+1) + 2(k+1) = (k+1)(k+2)$ ∎`
+      ],
+      prelude: [],
+      lean: R`theorem sum_id (n : ℕ) : 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1) := by
+  induction n with
+  | zero => simp                      -- ขั้นฐาน
+  | succ k ih =>                      -- ขั้นอุปนัย, ih คือ P(k)
+    rw [Finset.sum_range_succ, mul_add, ih]
+    ring`
     },
     exercises: [
       {
         id: "i1", source: "slide",
         title: "ผลบวกของจำนวนคี่",
-        statement: R`จงพิสูจน์ว่า ผลบวกของจำนวนคี่บวก $n$ ตัวแรกเท่ากับ $n^2$`,
-        lines: [
-          R`ให้ $P(n)$: $1 + 3 + 5 + \cdots + (2n - 1) = n^2$`,
-          R`ขั้นฐาน $P(1)$: $1 = 1^2$ เป็นจริง`,
-          R`ขั้นอุปนัย: สมมติ $P(k)$ จริง คือ $1 + 3 + \cdots + (2k - 1) = k^2$`,
-          R`$1 + 3 + \cdots + (2k-1) + (2k+1) = k^2 + (2k + 1)$`,
-          R`$= (k + 1)^2$ ดังนั้น $P(k+1)$ จริง`,
-          R`โดยหลักอุปนัยเชิงคณิตศาสตร์ $P(n)$ จริงทุก $n \ge 1$ ∎`
+        statement: R`$1 + 3 + 5 + \cdots + (2n - 1) = n^2$`,
+        prelude: [],
+        lean: R`theorem sum_odd (n : ℕ) : ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by
+  sorry`,
+        solution: R`  induction n with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_range_succ, ih]
+    ring`,
+        paper: [
+          R`ขั้นฐาน: ผลบวกว่าง $= 0 = 0^2$`,
+          R`ขั้นอุปนัย: $k^2 + (2k + 1) = (k+1)^2$ ∎`
         ],
-        distractors: [
-          { text: R`ขั้นอุปนัย: สมมติ $P(n)$ จริงสำหรับทุก $n$`, why: "เป็นการสมมติข้อสรุปเอง ต้องสมมติ P(k) สำหรับ k ตัวหนึ่งเท่านั้น" },
-          { text: R`$1 + 3 + \cdots + (2k-1) + 2k = k^2 + 2k$`, why: "พจน์ถัดไปของจำนวนคี่คือ 2(k+1) − 1 = 2k + 1 ไม่ใช่ 2k" }
-        ],
-        hints: ["จำนวนคี่ตัวที่ k+1 คือ 2(k+1) − 1 = ?", "k² + 2k + 1 แยกตัวประกอบได้อย่างไร"],
-        rubric: ["ตั้ง P(n) ชัดเจน", "พิสูจน์ขั้นฐาน", "ใช้สมมติฐานอุปนัยใน P(k+1)", "สรุป"]
+        hints: ["จำนวนคี่ตัวถัดไปคือ 2k + 1", "k² + 2k + 1 = (k + 1)²"],
+        leanHints: ["Finset.sum_range_succ แยกพจน์สุดท้ายออกจากผลบวก", "หลัง rw [Finset.sum_range_succ, ih] ใช้ ring"]
       },
       {
         id: "i2", source: "slide",
         title: "ผลบวกกำลังของ 2",
-        statement: R`จงพิสูจน์ว่า สำหรับทุกจำนวนเต็มไม่เป็นลบ $n$, $1 + 2 + 2^2 + \cdots + 2^n = 2^{n+1} - 1$`,
-        lines: [
-          R`ให้ $P(n)$: $1 + 2 + 2^2 + \cdots + 2^n = 2^{n+1} - 1$`,
-          R`ขั้นฐาน $P(0)$: $1 = 2^1 - 1$ เป็นจริง`,
-          R`ขั้นอุปนัย: สมมติ $P(k)$ จริง คือ $1 + 2 + \cdots + 2^k = 2^{k+1} - 1$`,
-          R`$1 + 2 + \cdots + 2^k + 2^{k+1} = (2^{k+1} - 1) + 2^{k+1}$`,
-          R`$= 2 \cdot 2^{k+1} - 1 = 2^{k+2} - 1$ ดังนั้น $P(k+1)$ จริง`,
-          R`โดยหลักอุปนัยเชิงคณิตศาสตร์ $P(n)$ จริงทุก $n \ge 0$ ∎`
+        statement: R`$1 + 2 + 2^2 + \cdots + 2^n = 2^{n+1} - 1$ <span class="muted">(ใน Lean ย้าย −1 ไปบวกอีกข้าง)</span>`,
+        prelude: [],
+        lean: R`theorem sum_two_pow (n : ℕ) :
+    ∑ i ∈ Finset.range (n + 1), 2 ^ i + 1 = 2 ^ (n + 1) := by
+  sorry`,
+        solution: R`  induction n with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_range_succ, pow_succ 2 (k + 1)]
+    linarith`,
+        paper: [
+          R`ขั้นฐาน $n = 0$: $1 + 1 = 2^1$`,
+          R`ขั้นอุปนัย: $(2^{k+1} - 1) + 2^{k+1} = 2^{k+2} - 1$ ∎`
         ],
-        distractors: [
-          { text: R`ขั้นฐาน $P(1)$: $1 + 2 = 3 = 2^2 - 1$ เป็นจริง`, why: "โจทย์ครอบคลุม n ≥ 0 ขั้นฐานจึงต้องเป็น P(0)" },
-          { text: R`$= 2^{k+1} + 2^{k+1} - 1 = 4^{k+1} - 1$`, why: "2^(k+1) + 2^(k+1) = 2·2^(k+1) = 2^(k+2) ไม่ใช่ 4^(k+1)" }
-        ],
-        hints: ["n เริ่มที่เท่าไร? นั่นคือขั้นฐาน", "2^(k+1) + 2^(k+1) = 2 · 2^(k+1)"],
-        rubric: ["ขั้นฐานเริ่มที่ n = 0", "ใช้สมมติฐานอุปนัย", "จัดรูปกำลังถูกต้อง", "สรุป"]
+        hints: ["n เริ่มที่ 0", "2^(k+1) + 2^(k+1) = 2 · 2^(k+1)"],
+        leanHints: ["pow_succ 2 (k + 1) : 2 ^ (k + 1 + 1) = 2 ^ (k + 1) * 2", "จากนั้น linarith ใช้ ih ได้เอง"]
       },
       {
         id: "i3", source: "slide",
         title: "n < 2ⁿ",
-        statement: R`จงพิสูจน์ว่า สำหรับทุกจำนวนเต็มบวก $n$, $n < 2^n$`,
-        lines: [
-          R`ให้ $P(n)$: $n < 2^n$`,
-          R`ขั้นฐาน $P(1)$: $1 < 2^1 = 2$ เป็นจริง`,
-          R`ขั้นอุปนัย: สมมติ $P(k)$ จริง คือ $k < 2^k$`,
-          R`$k + 1 < 2^k + 1$`,
-          R`$\le 2^k + 2^k = 2^{k+1}$ (เพราะ $1 \le 2^k$) ดังนั้น $P(k+1)$ จริง`,
-          R`โดยหลักอุปนัยเชิงคณิตศาสตร์ $n < 2^n$ ทุก $n \ge 1$ ∎`
+        statement: R`$n < 2^n$ สำหรับทุกจำนวนธรรมชาติ $n$`,
+        prelude: [],
+        lean: R`theorem lt_two_pow' (n : ℕ) : n < 2 ^ n := by
+  sorry`,
+        solution: R`  induction n with
+  | zero => norm_num
+  | succ k ih =>
+    rw [pow_succ]
+    have : 0 < 2 ^ k := by positivity
+    linarith`,
+        paper: [
+          R`ขั้นฐาน: $0 < 1$`,
+          R`ขั้นอุปนัย: $k + 1 < 2^k + 1 \le 2^k + 2^k = 2^{k+1}$ ∎`
         ],
-        distractors: [
-          { text: R`$k + 1 < 2^k + 1 = 2^{k+1}$`, why: "2^k + 1 ≠ 2^(k+1) ต้องใช้อสมการ 1 ≤ 2^k" }
-        ],
-        hints: ["บวก 1 ทั้งสองข้างของสมมติฐานอุปนัย", "ใช้ 1 ≤ 2^k เพื่อเปลี่ยน 2^k + 1 ให้เป็น 2^k + 2^k"],
-        rubric: ["ขั้นฐานถูกต้อง", "ใช้สมมติฐานอุปนัย", "ใช้ 1 ≤ 2^k อย่างมีเหตุผล", "สรุป"]
+        hints: ["บวก 1 ทั้งสองข้างของสมมติฐานอุปนัย", "1 ≤ 2^k"],
+        leanHints: ["rw [pow_succ] เปลี่ยน 2^(k+1) เป็น 2^k * 2", "have : 0 < 2 ^ k := by positivity แล้ว linarith"]
       },
       {
         id: "i4", source: "slide",
         title: "2ⁿ < n! เมื่อ n ≥ 4",
-        statement: R`จงพิสูจน์ว่า สำหรับทุกจำนวนเต็ม $n \ge 4$, $2^n < n!$`,
+        statement: R`$2^n < n!$ สำหรับทุกจำนวนเต็ม $n \ge 4$`,
         note: "หมายเหตุ: โจทย์ข้อนี้ในสไลด์ถูกตัดท้าย จึงเลือกโจทย์รูปแบบที่ใช้บ่อยสำหรับ “n ≥ ค่าเริ่มต้น”",
-        lines: [
-          R`ให้ $P(n)$: $2^n < n!$`,
-          R`ขั้นฐาน $P(4)$: $2^4 = 16 < 24 = 4!$ เป็นจริง`,
-          R`ขั้นอุปนัย: สมมติ $P(k)$ จริงสำหรับ $k \ge 4$ คือ $2^k < k!$`,
-          R`$2^{k+1} = 2 \cdot 2^k < 2 \cdot k!$`,
-          R`$< (k + 1) \cdot k! = (k+1)!$ (เพราะ $k + 1 \ge 5 > 2$) ดังนั้น $P(k+1)$ จริง`,
-          R`โดยหลักอุปนัยเชิงคณิตศาสตร์ $2^n < n!$ ทุก $n \ge 4$ ∎`
+        prelude: [],
+        lean: R`theorem two_pow_lt_factorial (n : ℕ) (hn : 4 ≤ n) : 2 ^ n < n.factorial := by
+  sorry`,
+        solution: R`  induction n, hn using Nat.le_induction with
+  | base => norm_num [Nat.factorial]
+  | succ k hk ih =>
+    rw [pow_succ, Nat.factorial_succ]
+    nlinarith [Nat.factorial_pos k]`,
+        paper: [
+          R`ขั้นฐาน $n = 4$: $16 < 24$`,
+          R`ขั้นอุปนัย: $2^{k+1} = 2 \cdot 2^k < 2 \cdot k! < (k+1) \cdot k! = (k+1)!$ ∎`
         ],
-        distractors: [
-          { text: R`ขั้นฐาน $P(1)$: $2^1 < 1!$`, why: "2 < 1 เป็นเท็จ ข้อความนี้เริ่มเป็นจริงที่ n = 4 ขั้นฐานจึงต้องเป็น P(4)" },
-          { text: R`$2^{k+1} = 2^k + 1 < k! + 1$`, why: "2^(k+1) = 2·2^k ไม่ใช่ 2^k + 1" }
-        ],
-        hints: ["ขั้นฐานคือค่าเริ่มต้นของ n", "2^(k+1) = 2·2^k และ (k+1)! = (k+1)·k!", "เปรียบเทียบ 2 กับ k + 1"],
-        rubric: ["ขั้นฐานที่ n = 4", "ใช้สมมติฐานอุปนัย", "ใช้ 2 < k + 1 อย่างมีเหตุผล", "สรุปสำหรับ n ≥ 4"]
+        hints: ["ขั้นฐานคือ n = 4", "2 < k + 1 เมื่อ k ≥ 4"],
+        leanHints: ["induction n, hn using Nat.le_induction with | base => … | succ k hk ih => …", "Nat.factorial_succ : (k + 1)! = (k + 1) * k!", "ปิดด้วย nlinarith [Nat.factorial_pos k]"]
       },
       {
         id: "i5", source: "extra",
         title: "n³ − n หารด้วย 3 ลงตัว",
-        statement: R`จงพิสูจน์ว่า $3 \mid n^3 - n$ สำหรับทุกจำนวนเต็มไม่เป็นลบ $n$`,
-        lines: [
-          R`ให้ $P(n)$: $3 \mid n^3 - n$`,
-          R`ขั้นฐาน $P(0)$: $0^3 - 0 = 0$ ซึ่ง $3 \mid 0$ เป็นจริง`,
-          R`ขั้นอุปนัย: สมมติ $P(k)$ จริง คือ $k^3 - k = 3m$ สำหรับจำนวนเต็ม $m$`,
-          R`$(k+1)^3 - (k+1) = k^3 + 3k^2 + 3k + 1 - k - 1$`,
-          R`$= (k^3 - k) + 3(k^2 + k) = 3m + 3(k^2 + k) = 3(m + k^2 + k)$ ดังนั้น $P(k+1)$ จริง`,
-          R`โดยหลักอุปนัยเชิงคณิตศาสตร์ $3 \mid n^3 - n$ ทุก $n \ge 0$ ∎`
+        statement: R`$3 \mid n^3 - n$ สำหรับทุกจำนวนธรรมชาติ $n$`,
+        prelude: [],
+        lean: R`theorem three_dvd_cube_sub (n : ℕ) : (3 : ℤ) ∣ (n : ℤ) ^ 3 - n := by
+  sorry`,
+        solution: R`  induction n with
+  | zero => simp
+  | succ k ih =>
+    obtain ⟨m, hm⟩ := ih
+    exact ⟨m + (k : ℤ) ^ 2 + k, by push_cast; linear_combination hm⟩`,
+        paper: [
+          R`ขั้นฐาน: $0 - 0 = 0$`,
+          R`ขั้นอุปนัย: $(k+1)^3 - (k+1) = (k^3 - k) + 3(k^2 + k) = 3m + 3(k^2 + k)$ ∎`
         ],
-        distractors: [
-          { text: R`$(k+1)^3 - (k+1) = k^3 + 1 - k - 1$`, why: "(k+1)³ ≠ k³ + 1 ต้องกระจายเป็น k³ + 3k² + 3k + 1" }
-        ],
-        hints: ["กระจาย (k+1)³", "จัดกลุ่มให้เห็น (k³ − k) เพื่อใช้สมมติฐานอุปนัย"],
-        rubric: ["ขั้นฐานถูกต้อง", "เขียนสมมติฐานอุปนัยในรูป 3m", "กระจายและจัดกลุ่มถูกต้อง", "สรุป"]
+        hints: ["กระจาย (k+1)³", "จัดกลุ่มให้เห็น (k³ − k)"],
+        leanHints: ["obtain ⟨m, hm⟩ := ih จะได้ hm : k³ − k = 3m", "push_cast แล้ว linear_combination hm"]
       }
     ]
   }
 ];
 
+// แบบฝึกอุ่นเครื่องในหน้า "เริ่มต้นกับ Lean"
+window.LEAN_WARMUP = {
+  id: "w1", source: "extra",
+  title: "อุ่นเครื่อง: การหารลงตัวถ่ายทอดได้",
+  statement: R`ถ้า $a \mid b$ และ $b \mid c$ แล้ว $a \mid c$`,
+  prelude: [],
+  lean: R`theorem dvd_trans' (a b c : ℤ) (h1 : a ∣ b) (h2 : b ∣ c) : a ∣ c := by
+  sorry`,
+  solution: R`  obtain ⟨k, hk⟩ := h1
+  obtain ⟨l, hl⟩ := h2
+  exact ⟨k * l, by rw [hl, hk]; ring⟩`,
+  paper: [R`$b = ak$, $c = bl$ ดังนั้น $c = a(kl)$ ∎`],
+  hints: ["a ∣ b แปลว่า b = a * k"],
+  leanHints: ["obtain ⟨k, hk⟩ := h1 จะได้ hk : b = a * k", "พยานของ a ∣ c คือ k * l"]
+};
+
 // แบบทดสอบ: เลือกวิธีพิสูจน์ที่เหมาะสมที่สุด
 window.PROOF_QUIZ = [
-  {
-    q: R`ถ้า $n^2$ เป็นจำนวนคี่ แล้ว $n$ เป็นจำนวนคี่`,
-    answer: "contrapositive",
-    why: R`สมมติ $n^2 = 2k+1$ ใช้ต่อยาก แต่ถ้าแย้งสลับที่ “ถ้า $n$ คู่ แล้ว $n^2$ คู่” พิสูจน์ได้ทันที`
-  },
-  {
-    q: R`$1\cdot 2 + 2\cdot 3 + \cdots + n(n+1) = \dfrac{n(n+1)(n+2)}{3}$ ทุก $n \ge 1$`,
-    answer: "induction",
-    why: "ข้อความเกี่ยวกับผลบวกที่ขึ้นกับ n ทุกจำนวนนับ เหมาะกับอุปนัย"
-  },
-  {
-    q: R`$\sqrt{3}$ เป็นจำนวนอตรรกยะ`,
-    answer: "contradiction",
-    why: "“อตรรกยะ” คือ “ไม่เป็นตรรกยะ” เป็นข้อความเชิงปฏิเสธ จึงสมมติว่าเป็นตรรกยะแล้วหาข้อขัดแย้ง"
-  },
-  {
-    q: R`มีจำนวนเต็มบวก $n$ ที่ $n^2 = 2^n + 1$`,
-    answer: "cases",
-    why: R`ข้อความ ∃ ใช้ตัวอย่าง: $n = 3$ ได้ $9 = 8 + 1$`
-  },
-  {
-    q: R`$|xy| = |x|\,|y|$ สำหรับทุกจำนวนจริง $x, y$`,
-    answer: "cases",
-    why: "ค่าสัมบูรณ์นิยามแยกกรณีตามเครื่องหมาย จึงแยกกรณีตามเครื่องหมายของ x และ y"
-  },
-  {
-    q: R`ถ้า $a \mid b$ และ $b \mid c$ แล้ว $a \mid c$`,
-    answer: "direct",
-    why: R`แทนนิยาม $b = ak$, $c = bl$ จะได้ $c = a(kl)$ ได้โดยตรง`
-  },
-  {
-    q: R`“จำนวนเฉพาะทุกตัวเป็นจำนวนคี่” เป็นเท็จ`,
-    answer: "cases",
-    why: "หักล้างข้อความ ∀ ด้วยตัวอย่างค้าน: 2 เป็นจำนวนเฉพาะที่เป็นจำนวนคู่"
-  },
-  {
-    q: R`ถ้า $x$ เป็นจำนวนอตรรกยะ แล้ว $1/x$ เป็นจำนวนอตรรกยะ`,
-    answer: "contrapositive",
-    why: R`แย้งสลับที่: ถ้า $1/x = p/q$ เป็นตรรกยะ แล้ว $x = q/p$ เป็นตรรกยะ (หรือใช้ข้อขัดแย้งก็ได้)`
-  }
+  { q: R`ถ้า $n^2$ เป็นจำนวนคี่ แล้ว $n$ เป็นจำนวนคี่`, answer: "contrapositive",
+    why: R`แย้งสลับที่ “ถ้า $n$ คู่ แล้ว $n^2$ คู่” พิสูจน์ได้ทันที` },
+  { q: R`$1\cdot 2 + 2\cdot 3 + \cdots + n(n+1) = \dfrac{n(n+1)(n+2)}{3}$ ทุก $n \ge 1$`, answer: "induction",
+    why: "ข้อความเกี่ยวกับผลบวกที่ขึ้นกับ n ทุกจำนวนนับ เหมาะกับอุปนัย" },
+  { q: R`$\sqrt{3}$ เป็นจำนวนอตรรกยะ`, answer: "contradiction",
+    why: "“อตรรกยะ” คือ “ไม่เป็นตรรกยะ” จึงสมมติว่าเป็นตรรกยะแล้วหาข้อขัดแย้ง" },
+  { q: R`มีจำนวนเต็มบวก $n$ ที่ $n^2 = 2^n + 1$`, answer: "cases",
+    why: R`ข้อความ ∃ ใช้ตัวอย่าง: $n = 3$ ได้ $9 = 8 + 1$` },
+  { q: R`$|xy| = |x|\,|y|$ สำหรับทุกจำนวนจริง $x, y$`, answer: "cases",
+    why: "ค่าสัมบูรณ์นิยามแยกกรณีตามเครื่องหมาย" },
+  { q: R`ถ้า $a \mid b$ และ $b \mid c$ แล้ว $a \mid c$`, answer: "direct",
+    why: R`แทนนิยาม $b = ak$, $c = bl$ จะได้ $c = a(kl)$ โดยตรง` },
+  { q: R`“จำนวนเฉพาะทุกตัวเป็นจำนวนคี่” เป็นเท็จ`, answer: "cases",
+    why: "หักล้างข้อความ ∀ ด้วยตัวอย่างค้าน: 2" },
+  { q: R`ถ้า $x$ เป็นจำนวนอตรรกยะ แล้ว $1/x$ เป็นจำนวนอตรรกยะ`, answer: "contrapositive",
+    why: R`แย้งสลับที่: ถ้า $1/x = p/q$ แล้ว $x = q/p$ เป็นตรรกยะ` }
 ];

@@ -1,0 +1,55 @@
+// โครงสร้างรายวิชา Discrete Structure (ตามเว็บรายวิชา)
+// status: "ready" = มีแบบฝึกหัดแล้ว, "soon" = กำลังพัฒนา
+window.COURSE = [
+  {
+    id: "intro", no: 1, title: "Introduction", th: "บทนำ",
+    topics: ["ภาพรวมรายวิชา", "โครงสร้างไม่ต่อเนื่องคืออะไร"],
+    status: "soon"
+  },
+  {
+    id: "set", no: 2, title: "Set, Relation, Function", th: "เซต ความสัมพันธ์ และฟังก์ชัน",
+    topics: ["Set", "Relation", "Function"],
+    status: "soon"
+  },
+  {
+    id: "proofs", no: 3, title: "Proofs and Induction", th: "การพิสูจน์และอุปนัยเชิงคณิตศาสตร์",
+    topics: [
+      "Direct Proof",
+      "Proof by Contrapositive",
+      "Proof by Contradiction",
+      "Proof by Cases and Examples",
+      "Proof by Induction"
+    ],
+    status: "ready", href: "proofs.html"
+  },
+  {
+    id: "number", no: 4, title: "Number Theory", th: "ทฤษฎีจำนวน",
+    topics: ["การหารลงตัว", "Modular arithmetic", "จำนวนเฉพาะ / ห.ร.ม."],
+    status: "soon"
+  },
+  {
+    id: "counting", no: 5, title: "Counting", th: "การนับ",
+    topics: [
+      "Rules of sum, Rules of product",
+      "Permutation, Combination",
+      "Pigeonhole principle",
+      "Inclusion / Exclusion"
+    ],
+    status: "soon"
+  },
+  {
+    id: "probability", no: 6, title: "Probability", th: "ความน่าจะเป็น",
+    topics: ["Basic probability", "Conditional probability", "Bayes' Theorem"],
+    status: "soon"
+  },
+  {
+    id: "logic", no: 7, title: "Propositional Logic and Logic Inference", th: "ตรรกศาสตร์และการอนุมาน",
+    topics: ["Propositional Logic", "Rules of Replacement", "Logic Inference"],
+    status: "soon"
+  },
+  {
+    id: "graph", no: 8, title: "Graph Theory", th: "ทฤษฎีกราฟ",
+    topics: ["กราฟและนิยามพื้นฐาน", "Path / Circuit", "Tree"],
+    status: "soon"
+  }
+];

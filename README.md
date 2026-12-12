@@ -12,7 +12,7 @@
 | 2 | Set, Relation, Function | ✅ พร้อมใช้ (21 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 3 | Proofs and Induction | ✅ พร้อมใช้ (21 ข้อ + แบบทดสอบ 8 ข้อ) |
 | 4 | Number Theory | ✅ พร้อมใช้ (23 ข้อ + อุ่นเครื่อง + แบบทดสอบ 9 ข้อ) |
-| 5 | Counting | กำลังพัฒนา |
+| 5 | Counting | ✅ พร้อมใช้ (19 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 6 | Probability | กำลังพัฒนา |
 | 7 | Propositional Logic and Logic Inference | ✅ พร้อมใช้ (22 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 8 | Graph Theory | กำลังพัฒนา |
@@ -40,6 +40,12 @@
 - แบบฝึกหัด 23 ข้อ: สมบัติการหารลงตัวทั้ง 6 ข้อจากสไลด์, แยกตัวประกอบ 91 / 11011, gcd ด้วยการแยกตัวประกอบและขั้นตอนวิธีของยุคลิด (เขียนแต่ละขั้นด้วย `calc`), สมบัติของการสมภาค (`a ≡ b [ZMOD n]`)
 - แบบทดสอบ **คำนวณทฤษฎีจำนวน** (gcd, แยกตัวประกอบ, mod)
 
+### บทที่ 5 · Counting (Lean 4)
+- Rules of Sum / Product (PIN, รหัสผ่าน, |A × B|), Permutation / Combination (READER, ORANGE, กรรมการ, Pascal, ∑C(n,k) = 2ⁿ)
+- Pigeonhole (`Fintype.exists_ne_map_eq_of_card_lt` และแบบทั่วไป), Inclusion–Exclusion (พิสูจน์สูตรสามเซต, นับจำนวนเฉพาะสัมพัทธ์กับ 70)
+- โจทย์คำนวณให้ Lean ยืนยันคำตอบด้วย `decide` / `norm_num` ส่วนการให้เหตุผลอยู่ใน “แนวคิดบนกระดาษ”
+- แบบทดสอบ **โจทย์การนับ**
+
 ### บทที่ 7 · Propositional Logic and Logic Inference (Lean 4)
 - Truth Tables: tautology / contradiction / contingent / inconsistent ด้วย `Bool` และ `decide`
 - Rules of Replacement: DM, Trans, Impl, Exp, Dist, DN, Equiv พิสูจน์ด้วย `↔`
@@ -59,6 +65,7 @@ index.html                หน้าแรก (การ์ดบทเรี�
 set.html                  บทที่ 2 Set, Relation, Function (<body data-chapter="set">)
 proofs.html               บทที่ 3 Proofs and Induction  (<body data-chapter="proofs">)
 number.html               บทที่ 4 Number Theory         (<body data-chapter="number">)
+counting.html             บทที่ 5 Counting              (<body data-chapter="counting">)
 logic.html                บทที่ 7 Propositional Logic   (<body data-chapter="logic">)
 assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
@@ -66,6 +73,7 @@ assets/js/app.js          ฟังก์ชันร่วม: ความค�
 assets/js/home.js         หน้าแรก
 assets/js/set-data.js     โจทย์ทั้งหมดของบทที่ 2
 assets/js/proofs-data.js  โจทย์ทั้งหมดของบทที่ 3 + นิยาม Lean
+assets/js/counting-data.js โจทย์ทั้งหมดของบทที่ 5
 assets/js/logic-data.js   โจทย์ทั้งหมดของบทที่ 7
 assets/js/number-data.js  โจทย์ทั้งหมดของบทที่ 4
 assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])

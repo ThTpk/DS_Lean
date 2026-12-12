@@ -29,13 +29,8 @@ window.COURSE = [
   },
   {
     id: "counting", no: 5, title: "Counting", th: "การนับ",
-    topics: [
-      "Rules of sum, Rules of product",
-      "Permutation, Combination",
-      "Pigeonhole principle",
-      "Inclusion / Exclusion"
-    ],
-    status: "soon"
+    topics: ["Rules of sum, Rules of product", "Permutation, Combination", "Pigeonhole principle", "Inclusion / Exclusion"],
+    status: "ready", href: "counting.html"
   },
   {
     id: "probability", no: 6, title: "Probability", th: "ความน่าจะเป็น",

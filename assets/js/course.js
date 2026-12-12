@@ -9,7 +9,7 @@ window.COURSE = [
   {
     id: "set", no: 2, title: "Set, Relation, Function", th: "เซต ความสัมพันธ์ และฟังก์ชัน",
     topics: ["Set", "Relation", "Function"],
-    status: "soon"
+    status: "ready", href: "set.html"
   },
   {
     id: "proofs", no: 3, title: "Proofs and Induction", th: "การพิสูจน์และอุปนัยเชิงคณิตศาสตร์",

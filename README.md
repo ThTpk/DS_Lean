@@ -9,13 +9,19 @@
 | บท | หัวข้อ | สถานะ |
 |---|---|---|
 | 1 | Introduction | กำลังพัฒนา |
-| 2 | Set, Relation, Function | กำลังพัฒนา |
+| 2 | Set, Relation, Function | ✅ พร้อมใช้ (21 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 3 | Proofs and Induction | ✅ พร้อมใช้ (21 ข้อ + แบบทดสอบ 8 ข้อ) |
 | 4 | Number Theory | ✅ พร้อมใช้ (23 ข้อ + อุ่นเครื่อง + แบบทดสอบ 9 ข้อ) |
 | 5 | Counting | กำลังพัฒนา |
 | 6 | Probability | กำลังพัฒนา |
 | 7 | Propositional Logic and Logic Inference | กำลังพัฒนา |
 | 8 | Graph Theory | กำลังพัฒนา |
+
+### บทที่ 2 · Set, Relation, Function (Lean 4)
+- Set: De Morgan, การแจกแจง, ผลต่างสมมาตร, เพาเวอร์เซต, $|A \cap B|$ จาก $|A \cup B|$ (`ext x` + `simp only` + `tauto`)
+- Relation: reflexive / symmetric / transitive / antisymmetric (นิยามไว้ในบทเป็น `IsReflexive` ฯลฯ เพราะ Mathlib รุ่นล่าสุดเลิกใช้ชื่อเดิม), equivalence relation, ตัวอย่างค้าน
+- Function: injective / surjective / bijective, การประกอบฟังก์ชัน, ฟังก์ชันผกผัน
+- แบบทดสอบ **จำแนกความสัมพันธ์และฟังก์ชัน**
 
 ### บทที่ 3 · Proofs and Induction (เขียนบทพิสูจน์ด้วย Lean 4)
 - Direct Proof, Proof by Contrapositive, Proof by Contradiction, Proof by Cases and Examples, Proof by Induction
@@ -43,12 +49,14 @@
 
 ```
 index.html                หน้าแรก (การ์ดบทเรียน)
+set.html                  บทที่ 2 Set, Relation, Function (<body data-chapter="set">)
 proofs.html               บทที่ 3 Proofs and Induction  (<body data-chapter="proofs">)
 number.html               บทที่ 4 Number Theory         (<body data-chapter="number">)
 assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
 assets/js/app.js          ฟังก์ชันร่วม: ความคืบหน้า, KaTeX, เมนู, ตั้งค่า LEAN_WEB / SHOW_LEAN_SOLUTIONS
 assets/js/home.js         หน้าแรก
+assets/js/set-data.js     โจทย์ทั้งหมดของบทที่ 2
 assets/js/proofs-data.js  โจทย์ทั้งหมดของบทที่ 3 + นิยาม Lean
 assets/js/number-data.js  โจทย์ทั้งหมดของบทที่ 4
 assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])

@@ -238,3 +238,14 @@ a.card:hover { border-color: var(--accent); }
   .layout, .hero, .grid { padding-left: 14px; padding-right: 14px; }
   .ex { padding: 14px; }
 }
+
+/* tutorial ทีละขั้น */
+.tutorial { margin-bottom: 20px; }
+.steps-table td.num { text-align: center; font-weight: 700; color: var(--accent); width: 28px; }
+.steps-table td:nth-child(2) { width: 34%; }
+.steps-table td:nth-child(2) code { white-space: pre-wrap; word-break: break-word; }
+.steps-table td:nth-child(3) { min-width: 220px; }
+.steps-table td:nth-child(4) { width: 34%; }
+.steps-table pre.goal { margin: 0; font-size: 12.5px; white-space: pre-wrap; background: #f6f8fb; border-radius: 6px; padding: 6px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.steps-table pre.goal.done { background: var(--good-soft); color: var(--good); font-weight: 700; }
+.small { font-size: 13px; }

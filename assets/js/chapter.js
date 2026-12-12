@@ -8,6 +8,7 @@
   const PRELUDES = C.preludes || {};
   const WARMUP = C.warmup;
   const INTRO = C.intro || {};
+  const TUTORIAL = C.tutorial || null;
 
   const allIds = [WARMUP.id, ...SECTIONS.flatMap((s) => s.exercises.map((e) => e.id))];
   const content = document.getElementById("content");
@@ -258,6 +259,82 @@
     return el;
   }
 
+  // ───────────── ฝึกใช้ Lean ทีละขั้น (tutorial) ─────────────
+  // C.tutorial = { vocab: [[รูปแบบใน Lean, ความหมาย, ตัวอย่าง]], items: [{ title, statement, paper, prelude, header, setup, steps: [{ code, explain, goal }] }] }
+  // โค้ดเต็มของแต่ละตัวอย่าง = header + ทุก step (เยื้อง 2 ช่อง)
+  const indent = (code) => code.split("\n").map((l) => "  " + l).join("\n");
+  const tutorialCode = (t) => t.header + "\n" + t.steps.map((st) => indent(st.code)).join("\n");
+
+  const PROCEDURE = [
+    "<b>อ่านโจทย์แล้วแยกส่วน</b> — อะไรคือ <b>ตัวแปร</b> (เช่น <code>(n : ℕ)</code>), อะไรคือ <b>สมมติฐาน</b> (เช่น <code>(h : n ∣ 6)</code>) และอะไรคือ <b>เป้าหมาย</b> (ข้อความหลัง <code>:</code> ตัวสุดท้าย)",
+    "<b>เขียนบทพิสูจน์บนกระดาษก่อน</b> — Lean ไม่ได้คิดแทน แต่ตรวจว่าทุกขั้นที่เราคิดถูกต้อง",
+    "<b>เปิดโค้ดใน Lean 4 Web</b> แล้วคลิกหลัง <code>by</code> — แผง Infoview จะแสดงสถานะ: สมมติฐานอยู่เหนือเส้น และเป้าหมายอยู่หลัง <code>⊢</code>",
+    "<b>แปลงแต่ละขั้นบนกระดาษเป็น tactic หนึ่งบรรทัด</b> — ดูรูปของเป้าหมายเพื่อเลือกคำสั่ง: <code>∀</code>/<code>→</code> ใช้ <code>intro</code>, <code>∃</code> ใช้ <code>use</code>, <code>∧</code> ใช้ <code>constructor</code>, สมมติฐาน <code>∃</code>/<code>∧</code> แยกด้วย <code>obtain</code>, การคำนวณใช้ <code>ring</code> / <code>omega</code> / <code>norm_num</code> / <code>linarith</code>",
+    "<b>ตรวจเป้าหมายหลังทุกบรรทัด</b> — ถ้าเป้าหมายไม่เป็นอย่างที่คิด ให้ย้อนดูบรรทัดก่อนหน้า ไม่ต้องเขียนทั้งหมดทีเดียว",
+    "<b>เสร็จเมื่อขึ้น No goals</b> ไม่มีเส้นใต้สีแดง และไม่มีคำเตือน <code>sorry</code>"
+  ];
+
+  function buildTutorialItem(t, i) {
+    const rows = [
+      h("tr", {},
+        h("td", { class: "num" }, "0"),
+        h("td", {}, h("code", {}, t.header)),
+        h("td", { html: t.setup }),
+        h("td", {}, h("pre", { class: "goal" }, t.start))
+      ),
+      ...t.steps.map((st, k) => h("tr", {},
+        h("td", { class: "num" }, String(k + 1)),
+        h("td", {}, h("code", {}, st.code)),
+        h("td", { html: st.explain }),
+        h("td", {}, h("pre", { class: "goal" + (st.goal === "No goals" ? " done" : "") }, st.goal))
+      ))
+    ];
+    const box = h("div", { class: "example tutorial" },
+      h("div", { class: "box-label" }, `🧭 ตัวอย่างที่ ${i + 1}: ${t.title}`),
+      h("p", { class: "statement", html: t.statement }),
+      t.covers ? h("p", { class: "muted small" }, "ฝึก: " + t.covers) : null,
+      h("div", { class: "col-label" }, "① บทพิสูจน์บนกระดาษ"),
+      h("ol", { class: "steps" }, t.paper.map((p) => h("li", { html: p }))),
+      h("div", { class: "col-label" }, "② แปลงเป็น Lean ทีละขั้น (คอลัมน์ขวาคือสิ่งที่ Infoview แสดงหลังรันบรรทัดนั้น)"),
+      h("div", { class: "table-wrap" },
+        h("table", { class: "tactics steps-table" },
+          h("thead", {}, h("tr", {}, h("th", {}, "#"), h("th", {}, "โค้ด"), h("th", {}, "ทำอะไร / เทียบกับกระดาษ"), h("th", {}, "สถานะหลังขั้นนี้"))),
+          h("tbody", {}, rows)
+        )
+      ),
+      h("div", { class: "col-label" }, "③ โค้ดเต็ม"),
+      codeBlock(tutorialCode(t)),
+      h("div", { class: "actions" },
+        openButton(() => leanFile(t, tutorialCode(t)), "ลองรันใน Lean 4 Web ↗", "btn ghost"),
+        copyButton(() => leanFile(t, tutorialCode(t)))
+      )
+    );
+    renderMath(box);
+    return box;
+  }
+
+  function buildTutorial() {
+    const el = h("section", { class: "method", id: "tutorial", "data-section": "tutorial" },
+      h("div", { class: "eyebrow" }, "Tutorial"),
+      h("h2", {}, "ฝึกใช้ Lean ทีละขั้น", h("small", {}, TUTORIAL.subtitle || "ตัวแปร operation และขั้นตอนการพิสูจน์ที่ใช้ในบทนี้")),
+      h("div", { class: "idea" },
+        h("p", {}, h("b", {}, "ขั้นตอนการพิสูจน์ด้วย Lean (ใช้ได้กับทุกข้อ)")),
+        h("ol", { class: "howto" }, PROCEDURE.map((p) => h("li", { html: p })))
+      ),
+      h("h3", { class: "ex-title" }, "ตัวแปรและ operation ที่ใช้ในบทนี้"),
+      h("div", { class: "table-wrap" },
+        h("table", { class: "tactics" },
+          h("thead", {}, h("tr", {}, h("th", {}, "เขียนใน Lean"), h("th", {}, "ความหมาย"), h("th", {}, "ตัวอย่าง / วิธีพิมพ์"))),
+          h("tbody", {}, TUTORIAL.vocab.map(([a, b, c]) => h("tr", {}, h("td", {}, h("code", {}, a)), h("td", { html: b }), h("td", { html: c }))))
+        )
+      ),
+      h("h3", { class: "ex-title" }, `ตัวอย่างพร้อมขั้นตอน (${TUTORIAL.items.length} ตัวอย่าง)`),
+      TUTORIAL.items.map(buildTutorialItem)
+    );
+    renderMath(el.querySelector(".table-wrap"));
+    return el;
+  }
+
   // ───────────── แบบทดสอบท้ายบท ─────────────
   // ตัวเลือกกลางของบท = ชื่อหมวด (เช่น เลือกวิธีพิสูจน์) หรือแต่ละข้อกำหนด options เองได้
   function buildQuiz() {
@@ -302,12 +379,13 @@
   }
 
   // ───────────── สารบัญ / การนำทาง ─────────────
-  const ORDER = ["lean", ...SECTIONS.map((s) => s.id), "quiz"];
+  const ORDER = ["lean", ...(TUTORIAL ? ["tutorial"] : []), ...SECTIONS.map((s) => s.id), "quiz"];
 
   function buildToc() {
     const overall = h("div", { class: "overall" });
     const groups = [
       { id: "lean", label: "เริ่มต้นกับ Lean", ids: [WARMUP.id] },
+      ...(TUTORIAL ? [{ id: "tutorial", label: "ฝึกใช้ Lean ทีละขั้น", ids: [] }] : []),
       ...SECTIONS.map((s, i) => ({ id: s.id, label: `${C.no}.${i + 1} ${s.name}`, ids: s.exercises.map((e) => e.id) })),
       { id: "quiz", label: "แบบทดสอบ: " + C.quizTitle, ids: [] }
     ];
@@ -367,6 +445,7 @@
     renderChapterNav(C.id);
     buildToc();
     content.append(buildLeanIntro());
+    if (TUTORIAL) content.append(buildTutorial());
     SECTIONS.forEach((s, i) => content.append(buildSection(s, i)));
     content.append(buildQuiz(), pager);
     window.addEventListener("hashchange", () => { show(location.hash.slice(1)); window.scrollTo({ top: 0 }); });
@@ -374,7 +453,8 @@
   }
 
   // สำหรับตรวจสอบ/ส่งออกโค้ด (ใช้ใน console ได้)
-  window.LEAN_EXPORT = { problemCode, solutionCode, leanUrl, all: () => [WARMUP, ...SECTIONS.flatMap((s) => [s.example, ...s.exercises])] };
+  window.LEAN_EXPORT = { problemCode, solutionCode, leanUrl, all: () => [WARMUP, ...SECTIONS.flatMap((s) => [s.example, ...s.exercises])],
+    tutorials: () => (TUTORIAL ? TUTORIAL.items : []), tutorialCode, leanFile };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();

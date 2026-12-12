@@ -101,6 +101,8 @@ assets/js/logic-data.js   โจทย์ทั้งหมดของบทท
 assets/js/graph-data.js   โจทย์ทั้งหมดของบทที่ 8
 assets/js/number-data.js  โจทย์ทั้งหมดของบทที่ 4
 assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])
+assets/js/tutorial-data.js  Tutorial “ฝึกใช้ Lean ทีละขั้น” ของทุกบท (ตารางตัวแปร/operation + ตัวอย่างพร้อมขั้นตอน)
+assets/js/tutorial-goals.js สถานะ (goal) หลังแต่ละขั้นของ tutorial — สร้างจากผลรันจริงบน Lean 4 Web
 ```
 
 ## การเพิ่มบทใหม่
@@ -108,6 +110,16 @@ assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช�
 1. คัดลอก `number.html` เป็นหน้าใหม่ แก้ `data-chapter`, ชื่อไฟล์ข้อมูล, title และ footer
 2. สร้าง `assets/js/<บท>-data.js` ตามรูปแบบ `number-data.js` (ห่อด้วย `(function () { ... })()` แล้วลงทะเบียน `window.CHAPTER_DATA.<id> = {...}`) — id ของโจทย์ต้องไม่ซ้ำกับบทอื่น
 3. เพิ่ม `<script>` ของไฟล์ข้อมูลใน `index.html` และแก้ `status: "ready"` + `href` ใน `course.js`
+
+## Tutorial ฝึกใช้ Lean ทีละขั้น
+ทุกบทมีหน้า **ฝึกใช้ Lean ทีละขั้น** (ต่อจาก “เริ่มต้นกับ Lean”) ประกอบด้วย
+- ขั้นตอนการพิสูจน์ด้วย Lean 6 ขั้น (ใช้ได้กับทุกข้อ)
+- ตารางตัวแปรและ operation ที่ใช้ในบทนั้น พร้อมวิธีพิมพ์สัญลักษณ์
+- ตัวอย่าง 3 ข้อ แต่ละข้อมีโจทย์ → บทพิสูจน์บนกระดาษ → ตารางแปลงเป็น Lean ทีละบรรทัด (โค้ด / ทำอะไร / สถานะใน Infoview หลังบรรทัดนั้น) → โค้ดเต็มพร้อมปุ่มเปิดใน Lean 4 Web
+
+เนื้อหาอยู่ใน `assets/js/tutorial-data.js` (คีย์ตาม id ของบท) ส่วนคอลัมน์สถานะอ่านจาก `assets/js/tutorial-goals.js`
+ซึ่งได้จากการรันโค้ดแต่ละขั้นพร้อม `trace_state` บน Lean 4 Web — ถ้าแก้ขั้นตอนของตัวอย่าง ต้องสร้างไฟล์นี้ใหม่
+(ถ้าไม่มีข้อมูลสถานะ หน้าเว็บจะแสดง “(ดูใน Infoview)” แทน)
 
 ## การเพิ่มโจทย์
 

@@ -69,6 +69,7 @@ window.SHOW_LEAN_SOLUTIONS = true;
   function renderChapterNav(currentId) {
     const nav = document.getElementById("chapter-nav");
     if (!nav || !window.COURSE) return;
+    nav.append(h("a", { class: "chip guide" + (currentId === "guide" ? " current" : ""), href: "lean-guide.html", title: "คู่มือการใช้ Lean" }, "📖 คู่มือ Lean"));
     for (const ch of window.COURSE) {
       const ready = ch.status === "ready";
       nav.append(

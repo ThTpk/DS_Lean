@@ -17,6 +17,8 @@
 | 7 | Propositional Logic and Logic Inference | ✅ พร้อมใช้ (22 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 8 | Graph Theory | ✅ พร้อมใช้ (18 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 
+นอกจากนี้มีหน้า **📖 คู่มือการใช้ Lean** (`lean-guide.html`) ลิงก์จากหน้าแรกและเมนูด้านบนของทุกหน้า
+
 ### บทที่ 1 · Introduction (Lean 4)
 - ปูพื้น Lean 4 สำหรับผู้เริ่มต้น: โครงสร้าง `theorem … := by`, คำสั่ง `rfl` / `norm_num` / `decide`
 - ตัวเชื่อม ∧ ∨ → (`intro`, `constructor`, `left`/`right`, `obtain`, `rcases`) และตัวบ่งปริมาณ ∀ ∃ (`intro`, `use`, ตัวอย่างค้าน)
@@ -88,6 +90,7 @@ counting.html             บทที่ 5 Counting              (<body data-ch
 probability.html          บทที่ 6 Probability           (<body data-chapter="probability">)
 logic.html                บทที่ 7 Propositional Logic   (<body data-chapter="logic">)
 graph.html                บทที่ 8 Graph Theory          (<body data-chapter="graph">)
+lean-guide.html           คู่มือการใช้ Lean
 assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
 assets/js/app.js          ฟังก์ชันร่วม: ความคืบหน้า, KaTeX, เมนู, ตั้งค่า LEAN_WEB / SHOW_LEAN_SOLUTIONS
@@ -103,6 +106,9 @@ assets/js/number-data.js  โจทย์ทั้งหมดของบทท
 assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])
 assets/js/tutorial-data.js  Tutorial “ฝึกใช้ Lean ทีละขั้น” ของทุกบท (ตารางตัวแปร/operation + ตัวอย่างพร้อมขั้นตอน)
 assets/js/tutorial-goals.js สถานะ (goal) หลังแต่ละขั้นของ tutorial — สร้างจากผลรันจริงบน Lean 4 Web
+assets/js/guide-data.js   เนื้อหาคู่มือการใช้ Lean (หัวข้อ + case study)
+assets/js/guide-goals.js  สถานะ (goal) หลังแต่ละขั้นของ case study ในคู่มือ
+assets/js/guide.js        ตัวแสดงผลหน้าคู่มือ
 ```
 
 ## การเพิ่มบทใหม่
@@ -120,6 +126,14 @@ assets/js/tutorial-goals.js สถานะ (goal) หลังแต่ละ�
 เนื้อหาอยู่ใน `assets/js/tutorial-data.js` (คีย์ตาม id ของบท) ส่วนคอลัมน์สถานะอ่านจาก `assets/js/tutorial-goals.js`
 ซึ่งได้จากการรันโค้ดแต่ละขั้นพร้อม `trace_state` บน Lean 4 Web — ถ้าแก้ขั้นตอนของตัวอย่าง ต้องสร้างไฟล์นี้ใหม่
 (ถ้าไม่มีข้อมูลสถานะ หน้าเว็บจะแสดง “(ดูใน Infoview)” แทน)
+
+## คู่มือการใช้ Lean
+หน้า `lean-guide.html` มี 11 หัวข้อ: Lean คืออะไร · เริ่มใช้ Lean 4 Web (Infoview, พิมพ์สัญลักษณ์) · โครงสร้างไฟล์และไวยากรณ์ ·
+ชนิดข้อมูลและกับดัก (ℕ ลบ/หาร, coercion) · ตารางตรรกะ (พิสูจน์/ใช้ แต่ละตัวเชื่อม) · คลังคำสั่ง tactic · แม่แบบวิธีพิสูจน์ ·
+Case study 6 ข้อ (แย้งสลับที่/ข้อขัดแย้ง, อุปนัย, เซต, ∃!, ตัวอย่างค้าน, แยกกรณี) พร้อมสถานะ Infoview ทุกขั้น ·
+การตรวจงาน (`#print axioms`, เช็กลิสต์ผู้เรียน, ขั้นตอนผู้ตรวจ) · อ่าน error 9 แบบพร้อมข้อความจริงจาก Lean · อภิธานศัพท์
+
+แก้เนื้อหาใน `assets/js/guide-data.js` — ถ้าแก้ขั้นตอนของ case study ต้องสร้าง `guide-goals.js` ใหม่ด้วยวิธีเดียวกับ tutorial
 
 ## การเพิ่มโจทย์
 

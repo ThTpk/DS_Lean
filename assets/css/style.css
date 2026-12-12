@@ -305,3 +305,7 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 .demo-info .iv-box.info .iv-head { color: #75beff; }
 .demo .actions button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 860px) { .demo-panes { grid-template-columns: 1fr; } .demo-editor { border-right: 0; border-bottom: 1px solid #333; } }
+
+/* สมการต่อเนื่อง: แสดงเครื่องหมาย = บรรทัดละหนึ่งอัน ชิดซ้ายเหมือนเขียนบนกระดาษ */
+.katex-display:has(.mtable) { margin: 0.35em 0 0.35em 1.2em; overflow-x: auto; overflow-y: hidden; }
+.katex-display:has(.mtable) > .katex { text-align: left; }

@@ -145,7 +145,7 @@ instance : DecidableRel C4.Adj := by unfold C4; infer_instance`
           solution: R`  have h := G.sum_degrees_eq_twice_card_edges
   simp only [hd, Finset.sum_const, Finset.card_univ, hV, smul_eq_mul] at h
   omega`,
-          paper: [R`$\sum \deg(v) = 10 \times 3 = 30 = 2|E|$ จึง $|E| = 15$ ∎`],
+          paper: [R`$$\begin{aligned}\sum \deg(v) &= 10 \times 3 \\ &= 30 \\ &= 2|E|\end{aligned}$$ จึง $|E| = 15$ ∎`],
           hints: ["ผลบวกดีกรี = 10 × 3"],
           leanHints: [
             "have h := G.sum_degrees_eq_twice_card_edges",
@@ -163,7 +163,7 @@ instance : DecidableRel C4.Adj := by unfold C4; infer_instance`
           solution: R`  have h := G.sum_degrees_eq_twice_card_edges
   simp only [hd, Finset.sum_const, Finset.card_univ, hV, smul_eq_mul] at h
   omega`,
-          paper: [R`ผลบวกดีกรี $= 5 \times 3 = 15$ เป็นเลขคี่ ขัดกับทฤษฎีบทการจับมือ ∎`],
+          paper: [R`ผลบวกดีกรี $$\begin{aligned} &= 5 \times 3 \\ &= 15\end{aligned}$$ เป็นเลขคี่ ขัดกับทฤษฎีบทการจับมือ ∎`],
           hints: ["ผลบวกดีกรีเป็นเท่าไร"],
           leanHints: ["รูปแบบเดียวกับข้อก่อนหน้า"]
         },
@@ -268,7 +268,7 @@ instance : DecidableRel C4.Adj := by unfold C4; infer_instance`
           lean: R`theorem k4_degree_sum : ∑ v : Fin 4, (⊤ : SimpleGraph (Fin 4)).degree v = 12 := by
   sorry`,
           solution: R`  decide`,
-          paper: [R`4 จุดยอด ดีกรี 3 ทุกจุด: $4 \times 3 = 12 = 2 \times \binom{4}{2}$ ∎`],
+          paper: [R`4 จุดยอด ดีกรี 3 ทุกจุด: $$\begin{aligned}4 \times 3 &= 12 \\ &= 2 \times \binom{4}{2}\end{aligned}$$ ∎`],
           hints: ["ดีกรีของแต่ละจุดยอดใน K₄"],
           leanHints: ["decide"]
         }
@@ -386,7 +386,7 @@ instance : DecidableRel C4.Adj := by unfold C4; infer_instance`
 
   const quiz = [
     { q: R`กราฟมีลำดับดีกรี 3, 3, 3, 3, 2 มีเส้นเชื่อมกี่เส้น`, options: ["6", "7", "14", "เป็นไปไม่ได้"], answer: 1,
-      why: R`$\sum \deg = 14 = 2|E|$ จึง $|E| = 7$` },
+      why: R`$$\begin{aligned}\sum \deg &= 14 \\ &= 2|E|\end{aligned}$$ จึง $|E| = 7$` },
     { q: R`ลำดับดีกรี 3, 3, 3, 1 เป็นไปได้หรือไม่ (กราฟเชิงเดียว)`, options: ["ได้", "ไม่ได้"], answer: 1,
       why: R`ผลบวก 10 เป็นคู่ แต่สามจุดดีกรี 3 ใน 4 จุดยอดต้องประชิดทุกจุด ทำให้จุดสุดท้ายดีกรีอย่างน้อย 3 ขัดแย้ง` },
     { q: R`ลำดับดีกรี 3, 2, 2, 2, 2 เป็นไปได้หรือไม่`, options: ["ได้", "ไม่ได้"], answer: 1,

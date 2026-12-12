@@ -43,9 +43,9 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
         title: "ตัวอย่าง: ผลรวมลูกเต๋าสองลูกเท่ากับ 7",
         statement: R`ทอดลูกเต๋าสองลูก ความน่าจะเป็นที่ผลรวมเป็น 7 เท่ากับเท่าไร`,
         paper: [
-          R`$N = 6 \times 6 = 36$ (หลักการคูณ)`,
+          R`$$\begin{aligned}N &= 6 \times 6 \\ &= 36\end{aligned}$$ (หลักการคูณ)`,
           R`ผลรวม 7: $(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)$ จึง $n_A = 6$`,
-          R`$P = 6/36 = 1/6$ ∎`
+          R`$$\begin{aligned}P &= 6/36 \\ &= 1/6\end{aligned}$$ ∎`
         ],
         prelude: P,
         lean: R`theorem dice_sum_seven : prob twoDice (fun d => d.1 + d.2 = 7) = 1 / 6 := by
@@ -83,9 +83,9 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
           solution: R`  rw [prob_eq _ _ 4 8 (by decide) (by decide)]
   norm_num`,
           paper: [
-            R`$N = 2^3 = 8$`,
+            R`$$\begin{aligned}N &= 2^3 \\ &= 8\end{aligned}$$`,
             R`หัว 2 เหรียญ: $\binom{3}{2} = 3$ แบบ, หัว 3 เหรียญ: 1 แบบ รวม $n_A = 4$`,
-            R`$P = 4/8 = 1/2$ ∎`
+            R`$$\begin{aligned}P &= 4/8 \\ &= 1/2\end{aligned}$$ ∎`
           ],
           hints: ["แยกกรณีหัว 2 เหรียญ และหัว 3 เหรียญ"],
           leanHints: ["ω : Fin 3 → Bool แทนผลของเหรียญแต่ละเหรียญ", "nA = 4, N = 8"]
@@ -101,7 +101,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
   norm_num`,
           paper: [
             R`ผลรวม 10: $(4,6), (5,5), (6,4)$ · 11: $(5,6), (6,5)$ · 12: $(6,6)$`,
-            R`$n_A = 3 + 2 + 1 = 6$ ดังนั้น $P = 6/36 = 1/6$ ∎`
+            R`$$\begin{aligned}n_A &= 3 + 2 + 1 \\ &= 6\end{aligned}$$ ดังนั้น $$\begin{aligned}P &= 6/36 \\ &= 1/6\end{aligned}$$ ∎`
           ],
           hints: ["แยกนับผลรวม 10, 11, 12"],
           leanHints: ["nA = 6, N = 36"]
@@ -117,9 +117,9 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
     rfl]
   norm_num`,
           paper: [
-            R`$N = \binom{52}{5} = 2{,}598{,}960$ มือ`,
-            R`เลือกแต้มที่ได้ 4 ใบ: 13 แบบ แล้วเลือกไพ่ใบที่ห้าจาก 48 ใบที่เหลือ: $n_A = 13 \times 48 = 624$`,
-            R`$P = 624 / 2{,}598{,}960 = 1/4165 \approx 0.00024$ ∎`
+            R`$$\begin{aligned}N &= \binom{52}{5} \\ &= 2{,}598{,}960\end{aligned}$$ มือ`,
+            R`เลือกแต้มที่ได้ 4 ใบ: 13 แบบ แล้วเลือกไพ่ใบที่ห้าจาก 48 ใบที่เหลือ: $$\begin{aligned}n_A &= 13 \times 48 \\ &= 624\end{aligned}$$`,
+            R`$$\begin{aligned}P &= 624 / 2{,}598{,}960 \\ &= 1/4165 \\ &\approx 0.00024\end{aligned}$$ ∎`
           ],
           hints: ["เลือกแต้มก่อน แล้วเลือกไพ่ใบที่ห้า", "ใบที่ห้าต้องไม่ใช่แต้มเดียวกัน (ซึ่งหมดแล้ว) จึงเหลือ 48 ใบ"],
           leanHints: [
@@ -138,7 +138,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
           paper: [
             R`เลือกแต้มของคู่: 13 แบบ และเลือก 2 ดอกจาก 4: $\binom{4}{2}$`,
             R`เลือกแต้มอีก 3 แต้มที่ต่างกันจาก 12 แต้มที่เหลือ: $\binom{12}{3}$ แต่ละแต้มเลือกดอกได้ 4 แบบ: $4^3$`,
-            R`$13 \times 6 \times 220 \times 64 = 1{,}098{,}240$ และ $P = 1{,}098{,}240 / 2{,}598{,}960 \approx 0.4226$ ∎`
+            R`$13 \times 6 \times 220 \times 64 = 1{,}098{,}240$ และ $$\begin{aligned}P &= 1{,}098{,}240 / 2{,}598{,}960 \\ &\approx 0.4226\end{aligned}$$ ∎`
           ],
           hints: ["เลือกแต้มของคู่ แล้วเลือกดอก", "อีก 3 ใบต้องแต้มต่างกันทั้งหมด และต่างจากคู่"],
           leanHints: ["decide"]
@@ -159,7 +159,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
         statement: R`จั่วไพ่ 1 ใบจากสำรับ 52 ใบ ความน่าจะเป็นที่ได้โพแดง (heart) หรือไพ่หน้าคน (J, Q, K)`,
         paper: [
           R`$P(H) = 13/52$, $P(F) = 12/52$, $P(H \cap F) = 3/52$`,
-          R`$P(H \cup F) = \dfrac{13 + 12 - 3}{52} = \dfrac{22}{52} = \dfrac{11}{26}$ ∎`
+          R`$$\begin{aligned}P(H \cup F) &= \dfrac{13 + 12 - 3}{52} \\ &= \dfrac{22}{52} \\ &= \dfrac{11}{26}\end{aligned}$$ ∎`
         ],
         prelude: P,
         lean: R`theorem heart_or_face : prob cardDeck (fun c => c.1 = 0 ∨ 10 ≤ c.2) = 11 / 26 := by
@@ -247,7 +247,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
   norm_num`,
           paper: [
             R`ผลรวม 2 กับผลรวม 12 เกิดพร้อมกันไม่ได้ (mutually exclusive): $P(A \cap B) = 0$`,
-            R`$P = 1/36 + 1/36 = 2/36 = 1/18$ ∎`
+            R`$$\begin{aligned}P &= 1/36 + 1/36 \\ &= 2/36 \\ &= 1/18\end{aligned}$$ ∎`
           ],
           hints: ["ผลรวม 2 ได้แบบเดียว ผลรวม 12 ก็แบบเดียว"],
           leanHints: ["nA = 2, N = 36"]
@@ -268,7 +268,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
         statement: R`ทอดลูกเต๋าสองลูก ถ้ารู้ว่าลูกแรกขึ้น 3 ความน่าจะเป็นที่ผลรวมเป็น 8 เท่ากับเท่าไร`,
         paper: [
           R`$B$ = ลูกแรกขึ้น 3: 6 ผลลัพธ์ · $A \cap B$ = $\{(3, 5)\}$: 1 ผลลัพธ์`,
-          R`$P(A \mid B) = \dfrac{1/36}{6/36} = \dfrac{1}{6}$ ∎`
+          R`$$\begin{aligned}P(A \mid B) &= \dfrac{1/36}{6/36} \\ &= \dfrac{1}{6}\end{aligned}$$ ∎`
         ],
         prelude: P,
         lean: R`theorem sum_eight_given_three :
@@ -293,7 +293,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
           paper: [
             R`ผลรวมคู่ ⟺ คู่ทั้งคู่ ($3 \times 3 = 9$) หรือคี่ทั้งคู่ ($9$) จึง $|B| = 18$`,
             R`ทั้งคู่เป็นเลขคู่ทำให้ผลรวมคู่อยู่แล้ว $|A \cap B| = 9$`,
-            R`$P(A \mid B) = 9/18 = 1/2$ ∎`
+            R`$$\begin{aligned}P(A \mid B) &= 9/18 \\ &= 1/2\end{aligned}$$ ∎`
           ],
           hints: ["ผลรวมเป็นเลขคู่เมื่อใด", "A ⊆ B จึง A ∩ B = A"],
           leanHints: ["รูปแบบเดียวกับตัวอย่าง: ตัวเศษนับ A ∩ B ตัวส่วนนับ B", "|A ∩ B| = 9, |B| = 18"]
@@ -311,8 +311,8 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
     prob_eq _ _ 6 36 (by decide) (by decide)]
   norm_num`,
           paper: [
-            R`$P(A) = 18/36 = 1/2$, $P(B) = 6/36 = 1/6$`,
-            R`$A \cap B = \{(2,5), (4,3), (6,1)\}$: $P(A \cap B) = 3/36 = 1/12 = \tfrac{1}{2} \cdot \tfrac{1}{6}$ จึงอิสระกัน ∎`
+            R`$$\begin{aligned}P(A) &= 18/36 \\ &= 1/2\end{aligned}$$, $$\begin{aligned}P(B) &= 6/36 \\ &= 1/6\end{aligned}$$`,
+            R`$A \cap B = \{(2,5), (4,3), (6,1)\}$: $$\begin{aligned}P(A \cap B) &= 3/36 \\ &= 1/12 \\ &= \tfrac{1}{2} \cdot \tfrac{1}{6}\end{aligned}$$ จึงอิสระกัน ∎`
           ],
           hints: ["คำนวณ P(A), P(B), P(A ∩ B) แล้วตรวจว่า P(A ∩ B) = P(A) P(B)"],
           leanHints: ["ใช้ prob_eq สามครั้ง (|A ∩ B| = 3, |A| = 18, |B| = 6)"]
@@ -329,9 +329,9 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
   · norm_num [Nat.factorial]
   · norm_num`,
           paper: [
-            R`แบบนับ: แจกแก้วได้ $5!$ แบบ แบบที่ถูกทั้งหมด: สลับกาแฟกันเอง $2!$ และชากันเอง $3!$ ได้ $\dfrac{2!\,3!}{5!} = \dfrac{12}{120} = 0.1$`,
+            R`แบบนับ: แจกแก้วได้ $5!$ แบบ แบบที่ถูกทั้งหมด: สลับกาแฟกันเอง $2!$ และชากันเอง $3!$ ได้ $$\begin{aligned}\dfrac{2!\,3!}{5!} &= \dfrac{12}{120} \\ &= 0.1\end{aligned}$$`,
             R`แบบมีเงื่อนไข: คนสั่งกาแฟคนแรกได้กาแฟ $2/5$ แล้วคนที่สองได้กาแฟ $1/4$`,
-            R`(เมื่อกาแฟถูกครบ ชาก็ถูกเองทั้งหมด) $P = \tfrac{2}{5} \cdot \tfrac{1}{4} = 0.1$ ∎`
+            R`(เมื่อกาแฟถูกครบ ชาก็ถูกเองทั้งหมด) $$\begin{aligned}P &= \tfrac{2}{5} \cdot \tfrac{1}{4} \\ &= 0.1\end{aligned}$$ ∎`
           ],
           hints: ["แบบนับ: จำนวนวิธีที่ถูกทั้งหมด / จำนวนวิธีแจกทั้งหมด", "แบบมีเงื่อนไข: P(A₁) · P(A₂ | A₁)"],
           leanHints: ["constructor แยกสองส่วน", "ส่วนแรกต้องให้ norm_num เปิด factorial: norm_num [Nat.factorial]"]
@@ -346,7 +346,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
           paper: [
             R`ส่วนเติมเต็ม: ห้องว่างทั้งสองไม่อยู่ชั้นบนสุด`,
             R`ห้องแรกไม่อยู่ชั้นบน $48/56$ แล้วห้องที่สองไม่อยู่ชั้นบน $47/55$ (มีเงื่อนไข)`,
-            R`$P = 1 - \tfrac{48}{56} \cdot \tfrac{47}{55} = \tfrac{103}{385} \approx 0.2675$ ∎`
+            R`$$\begin{aligned}P &= 1 - \tfrac{48}{56} \cdot \tfrac{47}{55} \\ &= \tfrac{103}{385} \\ &\approx 0.2675\end{aligned}$$ ∎`
           ],
           hints: ["“อย่างน้อยหนึ่ง” → ใช้ส่วนเติมเต็ม", "ห้องว่างห้องที่สองเลือกจาก 55 ห้องที่เหลือ"],
           leanHints: ["norm_num"]
@@ -382,8 +382,8 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
         statement: R`โรคหนึ่งพบ 1 ใน 1000 คน ชุดตรวจให้ผลบวก 99% เมื่อป่วยจริง และให้ผลบวกลวง 2% เมื่อไม่ป่วย ถ้าตรวจได้ผลบวก ความน่าจะเป็นที่ป่วยจริงเท่ากับเท่าไร`,
         paper: [
           R`$P(D) = 0.001$, $P(+ \mid D) = 0.99$, $P(+ \mid D^c) = 0.02$`,
-          R`ความน่าจะเป็นรวม: $P(+) = 0.001 \times 0.99 + 0.999 \times 0.02 = 0.020979$`,
-          R`เบย์: $P(D \mid +) = \dfrac{0.00099}{0.020979} = \dfrac{11}{233} \approx 0.0472$ — ผลบวกแล้วป่วยจริงเพียง 4.7% ∎`
+          R`ความน่าจะเป็นรวม: $$\begin{aligned}P(+) &= 0.001 \times 0.99 + 0.999 \times 0.02 \\ &= 0.020979\end{aligned}$$`,
+          R`เบย์: $$\begin{aligned}P(D \mid +) &= \dfrac{0.00099}{0.020979} \\ &= \dfrac{11}{233} \\ &\approx 0.0472\end{aligned}$$ — ผลบวกแล้วป่วยจริงเพียง 4.7% ∎`
         ],
         lean: R`theorem rare_disease :
     (1 / 1000 : ℚ) * (99 / 100) / ((1 / 1000) * (99 / 100) + (999 / 1000) * (2 / 100))
@@ -426,8 +426,8 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
   sorry`,
           solution: R`  constructor <;> norm_num`,
           paper: [
-            R`ความน่าจะเป็นรวม: $P(R_0) = 0.6 \times 0.9 + 0.4 \times 0.2 = 0.54 + 0.08 = 0.62$`,
-            R`เบย์: $P(S_0 \mid R_0) = 0.54 / 0.62 = 27/31 \approx 0.871$ ∎`
+            R`ความน่าจะเป็นรวม: $$\begin{aligned}P(R_0) &= 0.6 \times 0.9 + 0.4 \times 0.2 \\ &= 0.54 + 0.08 \\ &= 0.62\end{aligned}$$`,
+            R`เบย์: $$\begin{aligned}P(S_0 \mid R_0) &= 0.54 / 0.62 \\ &= 27/31 \\ &\approx 0.871\end{aligned}$$ ∎`
           ],
           hints: ["รับ 0 ได้สองทาง: ส่ง 0 แล้วรับถูก หรือส่ง 1 แล้วรับผิด"],
           leanHints: ["constructor <;> norm_num (ใช้ norm_num กับทั้งสองเป้าหมาย)"]
@@ -442,8 +442,8 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
           solution: R`  norm_num`,
           note: "ตัวเลขความแม่นยำของการทดสอบในข้อนี้กำหนดขึ้นเพื่อฝึก (สไลด์ให้เฉพาะ prior 40%)",
           paper: [
-            R`$P(+) = 0.4 \times 0.8 + 0.6 \times 0.1 = 0.32 + 0.06 = 0.38$`,
-            R`$P(\text{น้ำมัน} \mid +) = 0.32 / 0.38 = 16/19 \approx 0.842$ ∎`
+            R`$$\begin{aligned}P(+) &= 0.4 \times 0.8 + 0.6 \times 0.1 \\ &= 0.32 + 0.06 \\ &= 0.38\end{aligned}$$`,
+            R`$$\begin{aligned}P(\text{น้ำมัน} \mid +) &= 0.32 / 0.38 \\ &= 16/19 \\ &\approx 0.842\end{aligned}$$ ∎`
           ],
           hints: ["prior คือ P(มีน้ำมัน) = 0.4"],
           leanHints: ["norm_num"]
@@ -495,7 +495,7 @@ def threeBits : Finset (Fin 3 → Bool) := Finset.univ`
     { q: R`$P(A) = 0.5$, $P(B) = 0.4$, $P(A \cap B) = 0.2$ แล้ว $P(A \cup B) = \;?$`, options: ["0.9", "0.7", "0.2", "0.6"], answer: 1,
       why: R`$0.5 + 0.4 - 0.2 = 0.7$` },
     { q: R`จากข้อก่อนหน้า $A$ กับ $B$ เป็นอิสระกันหรือไม่`, options: ["อิสระ", "ไม่อิสระ"], answer: 0,
-      why: R`$P(A)P(B) = 0.5 \times 0.4 = 0.2 = P(A \cap B)$` },
+      why: R`$$\begin{aligned}P(A)P(B) &= 0.5 \times 0.4 \\ &= 0.2 \\ &= P(A \cap B)\end{aligned}$$` },
     { q: R`$P(A \cap B) = 0.12$, $P(B) = 0.3$ แล้ว $P(A \mid B) = \;?$`, options: ["0.036", "0.4", "0.25", "0.18"], answer: 1,
       why: R`$0.12 / 0.3 = 0.4$` },
     { q: R`ถ้า $A$ กับ $B$ เกิดพร้อมกันไม่ได้ และ $P(A), P(B) > 0$ แล้ว $A$ กับ $B$`, options: ["อิสระกันเสมอ", "ไม่อิสระกันเสมอ", "บอกไม่ได้"], answer: 1,

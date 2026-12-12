@@ -149,7 +149,7 @@
           statement: R`ถ้า $a$ และ $b$ เป็นจำนวนคู่ แล้ว $a + b$ เป็นจำนวนคู่`,
           covers: "obtain, unfold, use, rw, ring",
           prelude: ["parity"],
-          paper: [R`ให้ $a = 2k$ และ $b = 2l$`, R`ต้องการ $a + b = 2(\text{บางจำนวน})$ เลือก $k + l$`, R`$a + b = 2k + 2l = 2(k + l)$ ∎`],
+          paper: [R`ให้ $a = 2k$ และ $b = 2l$`, R`ต้องการ $a + b = 2(\text{บางจำนวน})$ เลือก $k + l$`, R`$$\begin{aligned}a + b &= 2k + 2l \\ &= 2(k + l)\end{aligned}$$ ∎`],
           header: R`theorem tut_even_add (a b : ℤ) (ha : IsEven a) (hb : IsEven b) : IsEven (a + b) := by`,
           setup: "สมมติฐาน <code>ha hb</code> และเป้าหมายใช้นิยาม <code>IsEven</code> ที่อยู่ส่วนบนของไฟล์",
           steps: [
@@ -182,7 +182,7 @@
           paper: [
             R`ขั้นฐาน $n = 0$: ผลบวกว่างเป็น $0 = 0^2$`,
             R`ขั้นอุปนัย: สมมติ $\sum_{i<k}(2i+1) = k^2$`,
-            R`$\sum_{i<k+1}(2i+1) = k^2 + (2k + 1) = (k + 1)^2$ ∎`
+            R`$$\begin{aligned}\sum_{i<k+1}(2i+1) &= k^2 + (2k + 1) \\ &= (k + 1)^2\end{aligned}$$ ∎`
           ],
           header: R`theorem tut_sum_odd (n : ℕ) : ∑ i ∈ Finset.range n, (2 * i + 1) = n ^ 2 := by`,
           setup: "<code>Finset.range n</code> = {0, …, n − 1} ดังนั้นผลบวกคือจำนวนคี่ n ตัวแรก",
@@ -215,7 +215,7 @@
           title: "ผลรวมเชิงเส้นของจำนวนที่ถูกหาร",
           statement: R`ถ้า $a \mid b$ และ $a \mid c$ แล้ว $a \mid 2b + 3c$`,
           covers: "∣, obtain, use, rw, ring",
-          paper: [R`ให้ $b = ak$ และ $c = al$`, R`$2b + 3c = 2ak + 3al = a(2k + 3l)$ ∎`],
+          paper: [R`ให้ $b = ak$ และ $c = al$`, R`$$\begin{aligned}2b + 3c &= 2ak + 3al \\ &= a(2k + 3l)\end{aligned}$$ ∎`],
           header: R`theorem tut_dvd_lin (a b c : ℤ) (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ 2 * b + 3 * c := by`,
           setup: "<code>a ∣ b</code> แท้จริงคือ ∃ k, b = a * k จึงใช้ <code>obtain</code> และ <code>use</code> ได้",
           steps: [
@@ -230,7 +230,7 @@
           title: "การสมภาคบวกค่าเดียวกันได้",
           statement: R`ถ้า $a \equiv b \pmod n$ แล้ว $a + c \equiv b + c \pmod n$`,
           covers: "≡ [ZMOD n], unfold at h ⊢, rw กับ Int.add_emod, rw ←",
-          paper: [R`$a \bmod n = b \bmod n$`, R`$(a + c) \bmod n = ((a \bmod n) + (c \bmod n)) \bmod n = ((b \bmod n) + (c \bmod n)) \bmod n = (b + c) \bmod n$ ∎`],
+          paper: [R`$a \bmod n = b \bmod n$`, R`$$\begin{aligned}(a + c) \bmod n &= ((a \bmod n) + (c \bmod n)) \bmod n \\ &= ((b \bmod n) + (c \bmod n)) \bmod n \\ &= (b + c) \bmod n\end{aligned}$$ ∎`],
           header: R`theorem tut_mod_add (a b c n : ℤ) (h : a ≡ b [ZMOD n]) : a + c ≡ b + c [ZMOD n] := by`,
           setup: "ทั้งสมมติฐานและเป้าหมายเป็นการสมภาค — เปิดนิยามเป็นเรื่องของเศษ <code>%</code>",
           steps: [
@@ -244,7 +244,7 @@
           title: "คำนวณหลายข้อพร้อมกัน",
           statement: R`$\gcd(84, 36) = 12$, $37$ เป็นจำนวนเฉพาะ และ $2^{10} \bmod 7 = 2$`,
           covers: "Nat.gcd, Nat.Prime, %, refine, norm_num, decide",
-          paper: [R`$84 = 2 \cdot 36 + 12$, $36 = 3 \cdot 12$ จึง $\gcd = 12$`, R`37 ไม่หารด้วย 2, 3, 5 ลงตัว ($\sqrt{37} < 7$)`, R`$2^{10} = 1024 = 7 \cdot 146 + 2$ ∎`],
+          paper: [R`$84 = 2 \cdot 36 + 12$, $36 = 3 \cdot 12$ จึง $\gcd = 12$`, R`37 ไม่หารด้วย 2, 3, 5 ลงตัว ($\sqrt{37} < 7$)`, R`$$\begin{aligned}2^{10} &= 1024 \\ &= 7 \cdot 146 + 2\end{aligned}$$ ∎`],
           header: R`theorem tut_compute : Nat.gcd 84 36 = 12 ∧ Nat.Prime 37 ∧ 2 ^ 10 % 7 = 2 := by`,
           setup: "เป้าหมายเป็น ∧ สามส่วน (∧ จับกลุ่มทางขวา: A ∧ (B ∧ C))",
           steps: [
@@ -277,7 +277,7 @@
           title: "หลักการคูณ",
           statement: R`ถ้า $|A| = 4$ และ $|B| = 5$ แล้ว $|A \times B| = 20$`,
           covers: "Finset, card, ×ˢ, rw ด้วยทฤษฎีบทและสมมติฐาน",
-          paper: [R`$|A \times B| = |A| \cdot |B|$`, R`$= 4 \cdot 5 = 20$ ∎`],
+          paper: [R`$|A \times B| = |A| \cdot |B|$`, R`$$\begin{aligned} &= 4 \cdot 5 \\ &= 20\end{aligned}$$ ∎`],
           header: R`theorem tut_prod (A B : Finset ℕ) (hA : A.card = 4) (hB : B.card = 5) : (A ×ˢ B).card = 20 := by`,
           setup: "ตัวแปรเป็นเซตจำกัด <code>A B</code> และสมมติฐานบอกขนาดของแต่ละเซต",
           steps: [
@@ -333,7 +333,7 @@
           statement: R`ทอดลูกเต๋าสองลูก $P(\text{ผลรวมเป็นเลขคู่}) = \tfrac{1}{2}$`,
           covers: "เหตุการณ์แบบ fun, %, prob_eq, norm_num",
           prelude: ["prob"],
-          paper: [R`$N = 36$`, R`ผลรวมคู่: คู่+คู่ ($9$) หรือ คี่+คี่ ($9$) รวม $n_A = 18$`, R`$P = 18/36 = 1/2$ ∎`],
+          paper: [R`$N = 36$`, R`ผลรวมคู่: คู่+คู่ ($9$) หรือ คี่+คี่ ($9$) รวม $n_A = 18$`, R`$$\begin{aligned}P &= 18/36 \\ &= 1/2\end{aligned}$$ ∎`],
           header: R`theorem tut_dice_even : prob twoDice (fun d => (d.1 + d.2) % 2 = 0) = 1 / 2 := by`,
           setup: "เหตุการณ์เขียนเป็นเงื่อนไข <code>fun d =&gt; (d.1 + d.2) % 2 = 0</code> บนผลลัพธ์ <code>d</code>",
           steps: [
@@ -346,7 +346,7 @@
           statement: R`ทอดลูกเต๋าสองลูก ถ้ารู้ว่ามีลูกใดลูกหนึ่งขึ้น 5 ความน่าจะเป็นที่ผลรวมเป็น 10 คือ $\tfrac{1}{11}$`,
           covers: "condProb, unfold, ∨ ในเหตุการณ์, rw สองครั้ง",
           prelude: ["prob"],
-          paper: [R`$B$ = มีลูกขึ้น 5: $6 + 6 - 1 = 11$ ผลลัพธ์`, R`$A \cap B$ = ผลรวม 10 และมี 5: มีแค่ $(5, 5)$`, R`$P(A \mid B) = \dfrac{1/36}{11/36} = \dfrac{1}{11}$ ∎`],
+          paper: [R`$B$ = มีลูกขึ้น 5: $6 + 6 - 1 = 11$ ผลลัพธ์`, R`$A \cap B$ = ผลรวม 10 และมี 5: มีแค่ $(5, 5)$`, R`$$\begin{aligned}P(A \mid B) &= \dfrac{1/36}{11/36} \\ &= \dfrac{1}{11}\end{aligned}$$ ∎`],
           header: R`theorem tut_cond : condProb twoDice (fun d => d.1 + d.2 = 10) (fun d => d.1 = 5 ∨ d.2 = 5) = 1 / 11 := by`,
           setup: "<code>condProb S A B</code> คือ P(A | B) — A ใส่ก่อน B",
           steps: [
@@ -452,7 +452,7 @@
           title: "ใช้ทฤษฎีบทการจับมือ",
           statement: R`กราฟ 6 จุดยอดที่ทุกจุดมีดีกรี 4 มีเส้นเชื่อม 12 เส้น`,
           covers: "SimpleGraph, ∀ v, have := ทฤษฎีบท, simp only … at h, omega",
-          paper: [R`$\sum_v \deg(v) = 2|E|$`, R`$\sum_v \deg(v) = 6 \times 4 = 24$`, R`$|E| = 12$ ∎`],
+          paper: [R`$\sum_v \deg(v) = 2|E|$`, R`$$\begin{aligned}\sum_v \deg(v) &= 6 \times 4 \\ &= 24\end{aligned}$$`, R`$|E| = 12$ ∎`],
           header: R`theorem tut_handshake {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (hV : Fintype.card V = 6) (hd : ∀ v, G.degree v = 4) : G.edgeFinset.card = 12 := by`,
           setup: "ตัวแปรคือกราฟ <code>G</code> ใด ๆ บนจุดยอด <code>V</code> สมมติฐาน <code>hV</code> (6 จุดยอด) และ <code>hd</code> (ทุกจุดดีกรี 4)",
           steps: [

@@ -19,7 +19,7 @@
         statement: R`ให้ $a, b, c$ เป็นจำนวนเต็ม ถ้า $a \mid b$ และ $a \mid c$ แล้ว $a \mid (b + c)$`,
         paper: [
           R`จาก $a \mid b$ และ $a \mid c$ จะได้ $b = ak$ และ $c = al$ สำหรับจำนวนเต็ม $k, l$`,
-          R`$b + c = ak + al = a(k + l)$`,
+          R`$$\begin{aligned}b + c &= ak + al \\ &= a(k + l)\end{aligned}$$`,
           R`$k + l$ เป็นจำนวนเต็ม ดังนั้น $a \mid (b + c)$ ∎`
         ],
         lean: R`theorem nt_dvd_add (a b c : ℤ) (h1 : a ∣ b) (h2 : a ∣ c) : a ∣ b + c := by
@@ -40,7 +40,7 @@
   exact ⟨k * c, by rw [hk]; ring⟩`,
           paper: [
             R`$a \mid b$ ดังนั้น $b = ak$ สำหรับจำนวนเต็ม $k$`,
-            R`$bc = (ak)c = a(kc)$ และ $kc$ เป็นจำนวนเต็ม ดังนั้น $a \mid bc$ ∎`
+            R`$$\begin{aligned}bc &= (ak)c \\ &= a(kc)\end{aligned}$$ และ $kc$ เป็นจำนวนเต็ม ดังนั้น $a \mid bc$ ∎`
           ],
           hints: ["เขียน b ตามนิยามการหารลงตัว", "คูณทั้งสองข้างด้วย c แล้วจัดให้อยู่ในรูป a × (จำนวนเต็ม)"],
           leanHints: ["obtain ⟨k, hk⟩ := h จะได้ hk : b = a * k", "พยานคือ k * c — ใช้ exact ⟨k * c, by rw [hk]; ring⟩"]
@@ -68,7 +68,7 @@
   exact ⟨x * l + y * k, by rw [hk, hl]; ring⟩`,
           paper: [
             R`$n = dk$ และ $m = dl$ สำหรับจำนวนเต็ม $k, l$`,
-            R`$xm + yn = x(dl) + y(dk) = d(xl + yk)$ ดังนั้น $d \mid (xm + yn)$ ∎`
+            R`$$\begin{aligned}xm + yn &= x(dl) + y(dk) \\ &= d(xl + yk)\end{aligned}$$ ดังนั้น $d \mid (xm + yn)$ ∎`
           ],
           hints: ["แตกนิยามของ d ∣ n และ d ∣ m ด้วยตัวแปรคนละตัว", "แทนค่าแล้วดึง d ออกเป็นตัวร่วม"],
           leanHints: ["แตก hn และ hm ด้วย obtain สองครั้ง", "พยานคือ x * l + y * k"]
@@ -86,7 +86,7 @@
           note: "ข้อนี้ใช้ทฤษฎีบทใน Mathlib: ถ้าค่าสัมบูรณ์หารกันและกัน (เป็นจำนวนนับ) จะเท่ากัน แล้วจึงแปลงกลับเป็น d = n ∨ d = -n",
           paper: [
             R`$n = dk$ และ $d = nl$ จึงได้ $d = d(kl)$`,
-            R`ถ้า $d = 0$ แล้ว $n = 0 \cdot k = 0 = d$`,
+            R`ถ้า $d = 0$ แล้ว $$\begin{aligned}n &= 0 \cdot k \\ &= 0 \\ &= d\end{aligned}$$`,
             R`ถ้า $d \neq 0$ หารทั้งสองข้างด้วย $d$ ได้ $kl = 1$ จำนวนเต็มที่คูณกันได้ 1 มีแค่ $k = l = 1$ หรือ $k = l = -1$`,
             R`ดังนั้น $d = n$ หรือ $d = -n$ ∎`
           ],
@@ -150,7 +150,7 @@
         title: "ตัวอย่าง: จำนวนเฉพาะมีไม่สิ้นสุด (Euclid)",
         statement: R`สำหรับทุกจำนวนนับ $n$ มีจำนวนเฉพาะ $p$ ที่ $p > n$`,
         paper: [
-          R`พิจารณา $N = n! + 1 > 1$ ให้ $p$ เป็นตัวประกอบเฉพาะที่เล็กที่สุดของ $N$`,
+          R`พิจารณา $$\begin{aligned}N &= n! + 1 \\ &> 1\end{aligned}$$ ให้ $p$ เป็นตัวประกอบเฉพาะที่เล็กที่สุดของ $N$`,
           R`สมมติ (เพื่อหาข้อขัดแย้ง) ว่า $p \le n$ จะได้ $p \mid n!$ เพราะ $n! = 1 \cdot 2 \cdots n$ มี $p$ เป็นตัวคูณ`,
           R`$p \mid n! + 1$ และ $p \mid n!$ ดังนั้น $p \mid 1$ ซึ่งเป็นไปไม่ได้เพราะ $p > 1$`,
           R`ดังนั้น $p > n$ ∎`
@@ -278,7 +278,7 @@
           paper: [
             R`$576 = 2^6 \cdot 3^2$ และ $135 = 3^3 \cdot 5$`,
             R`จำนวนเฉพาะที่มีร่วมกันคือ 3 เลือกเลขชี้กำลังที่น้อยกว่า: $\min(2, 3) = 2$`,
-            R`2 และ 5 ไม่ได้อยู่ทั้งสองจำนวน จึงไม่อยู่ใน gcd ดังนั้น $\gcd = 3^2 = 9$ ∎`
+            R`2 และ 5 ไม่ได้อยู่ทั้งสองจำนวน จึงไม่อยู่ใน gcd ดังนั้น $$\begin{aligned}\gcd &= 3^2 \\ &= 9\end{aligned}$$ ∎`
           ],
           hints: ["แยกตัวประกอบแต่ละจำนวนก่อน", "gcd ใช้เฉพาะจำนวนเฉพาะที่มีร่วมกัน ด้วยเลขชี้กำลังที่น้อยกว่า"],
           leanHints: ["ทุกส่วนของโจทย์เป็นการคำนวณตัวเลข — ลอง norm_num"]
@@ -400,7 +400,7 @@ $$[(a \bmod n) + (b \bmod n)] \bmod n = (a + b) \bmod n, \qquad [(a \bmod n)(b \
   sorry`,
           solution: R`  decide`,
           paper: [
-            R`$32 \bmod 5 = 2$ และ $7 \bmod 5 = 2$ จริง (หรือ $32 - 7 = 25 = 5 \cdot 5$)`,
+            R`$32 \bmod 5 = 2$ และ $7 \bmod 5 = 2$ จริง (หรือ $$\begin{aligned}32 - 7 &= 25 \\ &= 5 \cdot 5\end{aligned}$$)`,
             R`$23 \bmod 5 = 3$ และ $8 \bmod 5 = 3$ จริง ($23 - 8 = 15$)`,
             R`$-11 = 8 \cdot (-2) + 5$ จึง $-11 \bmod 8 = 5$ จริง ($-11 - 5 = -16$) ∎`
           ],
@@ -464,7 +464,7 @@ $$[(a \bmod n) + (b \bmod n)] \bmod n = (a + b) \bmod n, \qquad [(a \bmod n)(b \
   rw [Int.add_emod, h1, h2, ← Int.add_emod]`,
           paper: [
             R`$(a + c) \bmod n = [(a \bmod n) + (c \bmod n)] \bmod n$`,
-            R`$= [(b \bmod n) + (d \bmod n)] \bmod n = (b + d) \bmod n$ ∎`
+            R`$$\begin{aligned} &= [(b \bmod n) + (d \bmod n)] \bmod n \\ &= (b + d) \bmod n\end{aligned}$$ ∎`
           ],
           hints: ["ใช้สมบัติ [(a mod n) + (b mod n)] mod n = (a + b) mod n", "แทน a mod n และ c mod n ตามสมมติฐาน แล้วใช้สมบัติเดิมย้อนกลับ"],
           leanHints: [
@@ -483,7 +483,7 @@ $$[(a \bmod n) + (b \bmod n)] \bmod n = (a + b) \bmod n, \qquad [(a \bmod n)(b \
   rw [Int.mul_emod, h1, h2, ← Int.mul_emod]`,
           paper: [
             R`$ac \bmod n = [(a \bmod n)(c \bmod n)] \bmod n$`,
-            R`$= [(b \bmod n)(d \bmod n)] \bmod n = bd \bmod n$ ∎`
+            R`$$\begin{aligned} &= [(b \bmod n)(d \bmod n)] \bmod n \\ &= bd \bmod n\end{aligned}$$ ∎`
           ],
           hints: ["เหมือนข้อบวก แต่ใช้สมบัติของการคูณ"],
           leanHints: ["Int.mul_emod : (a * b) % n = (a % n) * (b % n) % n", "รูปแบบเดียวกับข้อบวก: rw [Int.mul_emod, h1, h2, ← Int.mul_emod]"]
@@ -498,7 +498,7 @@ $$[(a \bmod n) + (b \bmod n)] \bmod n = (a + b) \bmod n, \qquad [(a \bmod n)(b \
     simp [pow_two, Int.mul_emod, h]`,
           paper: [
             R`$n^2 \bmod 4 = [(n \bmod 4)(n \bmod 4)] \bmod 4$ จึงตรวจแค่ $n \bmod 4 \in \{0, 1, 2, 3\}$`,
-            R`$0^2 = 0$, $1^2 = 1$, $2^2 = 4 \equiv 0$, $3^2 = 9 \equiv 1 \pmod 4$ ∎`
+            R`$0^2 = 0$, $1^2 = 1$, $$\begin{aligned}2^2 &= 4 \\ &\equiv 0\end{aligned}$$, $$\begin{aligned}3^2 &= 9 \\ &\equiv 1 \pmod 4\end{aligned}$$ ∎`
           ],
           hints: ["ใช้สมบัติการคูณของ mod: n² mod 4 ขึ้นกับ n mod 4 เท่านั้น", "แยกกรณีตามเศษ 4 แบบ"],
           leanHints: [
@@ -519,7 +519,7 @@ $$[(a \bmod n) + (b \bmod n)] \bmod n = (a + b) \bmod n, \qquad [(a \bmod n)(b \
           note: "decide หรือ norm_num [Int.ModEq] คำนวณ 7^100 ตรง ๆ ก็ได้ แต่แนวคิดบนกระดาษคือหารอบของหลักหน่วย",
           paper: [
             R`$7^1 = 7,\; 7^2 = 49,\; 7^3 \equiv 3,\; 7^4 = 2401 \equiv 1 \pmod{10}$`,
-            R`$7^{100} = (7^4)^{25} \equiv 1^{25} = 1 \pmod{10}$ ∎`
+            R`$$\begin{aligned}7^{100} &= (7^4)^{25} \\ &\equiv 1^{25} \\ &= 1 \pmod{10}\end{aligned}$$ ∎`
           ],
           hints: ["ดูหลักหน่วยของ 7, 7², 7³, 7⁴, … เป็นรอบ", "ยกกำลังทั้งสองข้างของการสมภาคได้ (มาจากสมบัติการคูณ)"],
           leanHints: [
@@ -553,17 +553,17 @@ $$[(a \bmod n) + (b \bmod n)] \bmod n = (a + b) \bmod n, \qquad [(a \bmod n)(b \
     { q: R`การแยกตัวประกอบของ $91$ คือ`, options: ["91 เป็นจำนวนเฉพาะ", "7 × 13", "3 × 31", "7 × 11"], answer: 1,
       why: R`$7 \times 13 = 91$ (ส่วน $3 \times 31 = 93$, $7 \times 11 = 77$)` },
     { q: R`การแยกตัวประกอบของ $11011$ คือ`, options: ["7 × 11 × 13", "7 × 11² × 13", "7² × 11 × 13", "11 × 1001"], answer: 1,
-      why: R`$11011 = 11 \times 1001 = 11 \times 7 \times 11 \times 13 = 7 \times 11^2 \times 13$ (ตัวเลือก 11 × 1001 ยังไม่แยกจนเป็นจำนวนเฉพาะ)` },
+      why: R`$$\begin{aligned}11011 &= 11 \times 1001 \\ &= 11 \times 7 \times 11 \times 13 \\ &= 7 \times 11^2 \times 13\end{aligned}$$ (ตัวเลือก 11 × 1001 ยังไม่แยกจนเป็นจำนวนเฉพาะ)` },
     { q: R`$-11 \bmod 8 = \;?$`, options: ["−3", "3", "5", "11"], answer: 2,
       why: R`$-11 = 8 \cdot (-2) + 5$ โดยเศษต้องอยู่ในช่วง $0 \le r < 8$` },
     { q: R`$(17 \times 23) \bmod 5 = \;?$`, options: ["1", "2", "3", "4"], answer: 0,
-      why: R`$17 \equiv 2$ และ $23 \equiv 3 \pmod 5$ จึงได้ $2 \times 3 = 6 \equiv 1 \pmod 5$` },
+      why: R`$17 \equiv 2$ และ $23 \equiv 3 \pmod 5$ จึงได้ $$\begin{aligned}2 \times 3 &= 6 \\ &\equiv 1 \pmod 5\end{aligned}$$` },
     { q: R`จำนวนใดสมภาคกับ $26$ มอดุโล $7$`, options: ["−2", "3", "4", "6"], answer: 0,
-      why: R`$26 - (-2) = 28 = 7 \times 4$ ดังนั้น $26 \equiv -2 \pmod 7$` },
+      why: R`$$\begin{aligned}26 - (-2) &= 28 \\ &= 7 \times 4\end{aligned}$$ ดังนั้น $26 \equiv -2 \pmod 7$` },
     { q: R`ถ้า $\gcd(a, b) = 1$ เรียก $a$ และ $b$ ว่า`, options: ["จำนวนเฉพาะ", "จำนวนประกอบ", "จำนวนเฉพาะสัมพัทธ์ (relatively prime)", "สมภาคกัน"], answer: 2,
       why: R`เช่น $\gcd(8, 15) = 1$ แม้ทั้ง 8 และ 15 ไม่เป็นจำนวนเฉพาะ` },
     { q: R`หลักหน่วยของ $3^{20}$ คือ`, options: ["1", "3", "7", "9"], answer: 0,
-      why: R`$3^4 = 81 \equiv 1 \pmod{10}$ ดังนั้น $3^{20} = (3^4)^5 \equiv 1$` }
+      why: R`$$\begin{aligned}3^4 &= 81 \\ &\equiv 1 \pmod{10}\end{aligned}$$ ดังนั้น $$\begin{aligned}3^{20} &= (3^4)^5 \\ &\equiv 1\end{aligned}$$` }
   ];
 
   const defs = [

@@ -116,8 +116,8 @@ $$x \in A \cup B \iff x \in A \lor x \in B, \quad x \in A \cap B \iff x \in A \l
   · ext x
     simp [symmDiff]`,
           paper: [
-            R`$A \triangle A = (A - A) \cup (A - A) = \varnothing \cup \varnothing = \varnothing$`,
-            R`$A \triangle \varnothing = (A - \varnothing) \cup (\varnothing - A) = A \cup \varnothing = A$ ∎`
+            R`$$\begin{aligned}A \triangle A &= (A - A) \cup (A - A) \\ &= \varnothing \cup \varnothing \\ &= \varnothing\end{aligned}$$`,
+            R`$$\begin{aligned}A \triangle \varnothing &= (A - \varnothing) \cup (\varnothing - A) \\ &= A \cup \varnothing \\ &= A\end{aligned}$$ ∎`
           ],
           hints: ["ใช้นิยาม A △ B = (A − B) ∪ (B − A)", "A − A = ∅ และ A − ∅ = A"],
           leanHints: [
@@ -164,7 +164,7 @@ $$x \in A \cup B \iff x \in A \lor x \in B, \quad x \in A \cap B \iff x \in A \l
   · simp [Finset.card_powerset]`,
           paper: [
             R`ทฤษฎีบท: ถ้า $|S| = n$ แล้ว $|P(S)| = 2^n$ (สมาชิกแต่ละตัวเลือก “เอา/ไม่เอา” ได้ 2 ทาง)`,
-            R`$|P(\{1,2,3\})| = 2^3 = 8$`,
+            R`$$\begin{aligned}|P(\{1,2,3\})| &= 2^3 \\ &= 8\end{aligned}$$`,
             R`$|\varnothing| = 0 \to |P(\varnothing)| = 2^0 = 1 \to 2^1 = 2 \to 2^2 = 4 \to 2^4 = 16$ ∎`
           ],
           hints: ["|P(S)| = 2^|S|", "ไล่จากในออกนอก: |∅| = 0"],
@@ -203,7 +203,7 @@ $$x \in A \cup B \iff x \in A \lor x \in B, \quad x \in A \cap B \iff x \in A \l
   tauto`,
           paper: [
             R`$(A \cap B^c)^c = A^c \cup B$ (De Morgan และ $(B^c)^c = B$)`,
-            R`$A \cap (A^c \cup B) = (A \cap A^c) \cup (A \cap B) = \varnothing \cup (A \cap B) = A \cap B$ ∎`
+            R`$$\begin{aligned}A \cap (A^c \cup B) &= (A \cap A^c) \cup (A \cap B) \\ &= \varnothing \cup (A \cap B) \\ &= A \cap B\end{aligned}$$ ∎`
           ],
           hints: ["ใช้ De Morgan กับ (A ∩ Bᶜ)ᶜ ก่อน", "ตามด้วยกฎการแจกแจง และ A ∩ Aᶜ = ∅"],
           leanHints: ["ext x แล้ว simp only [Set.mem_inter_iff, Set.mem_compl_iff] แล้ว tauto"]
@@ -319,7 +319,7 @@ $$\text{Equivalence} = \text{Ref} + \text{Sym} + \text{Trans}, \qquad \text{Part
     obtain ⟨l, hl⟩ := h2
     exact ⟨k + l, by linarith⟩`,
           paper: [
-            R`Reflexive: $a - a = 0 = 2 \cdot 0$`,
+            R`Reflexive: $$\begin{aligned}a - a &= 0 \\ &= 2 \cdot 0\end{aligned}$$`,
             R`Symmetric: $a - b = 2k \Rightarrow b - a = 2(-k)$`,
             R`Transitive: $a - b = 2k,\; b - c = 2l \Rightarrow a - c = 2(k + l)$ ∎`
           ],
@@ -394,7 +394,7 @@ $$(g \circ f)(x) = g(f(x)), \qquad \text{Bijective} = \text{Injective} + \text{S
           solution: R`  intro h
   have h1 : (-2 : ℤ) = 2 := h (by norm_num)
   norm_num at h1`,
-          paper: [R`ตัวอย่างค้าน: $f(-2) = 4 = f(2)$ แต่ $-2 \neq 2$ ∎`],
+          paper: [R`ตัวอย่างค้าน: $$\begin{aligned}f(-2) &= 4 \\ &= f(2)\end{aligned}$$ แต่ $-2 \neq 2$ ∎`],
           hints: ["หาสองค่าที่ต่างกันแต่ยกกำลังสองได้เท่ากัน"],
           leanHints: [
             "intro h แล้วเรียก h กับหลักฐานว่า f(−2) = f(2)",
@@ -469,7 +469,7 @@ $$(g \circ f)(x) = g(f(x)), \qquad \text{Bijective} = \text{Injective} + \text{S
   exact ⟨x, by show g (f x) = z; rw [hx, hy]⟩`,
           paper: [
             R`ให้ $z \in C$ เพราะ $g$ ทั่วถึง มี $y$ ที่ $g(y) = z$`,
-            R`เพราะ $f$ ทั่วถึง มี $x$ ที่ $f(x) = y$ ดังนั้น $(g \circ f)(x) = g(y) = z$ ∎`
+            R`เพราะ $f$ ทั่วถึง มี $x$ ที่ $f(x) = y$ ดังนั้น $$\begin{aligned}(g \circ f)(x) &= g(y) \\ &= z\end{aligned}$$ ∎`
           ],
           hints: ["เริ่มจากปลายทาง z แล้วถอยกลับทีละฟังก์ชัน"],
           leanHints: [
@@ -507,8 +507,8 @@ $$(g \circ f)(x) = g(f(x)), \qquad \text{Bijective} = \text{Injective} + \text{S
     unfold lin linInv
     ring`,
           paper: [
-            R`$g(f(x)) = \dfrac{(3x - 2) + 2}{3} = \dfrac{3x}{3} = x$`,
-            R`$f(g(y)) = 3 \cdot \dfrac{y + 2}{3} - 2 = y + 2 - 2 = y$ ∎`
+            R`$$\begin{aligned}g(f(x)) &= \dfrac{(3x - 2) + 2}{3} \\ &= \dfrac{3x}{3} \\ &= x\end{aligned}$$`,
+            R`$$\begin{aligned}f(g(y)) &= 3 \cdot \dfrac{y + 2}{3} - 2 \\ &= y + 2 - 2 \\ &= y\end{aligned}$$ ∎`
           ],
           hints: ["แทนค่าแล้วจัดรูป", "f เป็น bijective จึงมีฟังก์ชันผกผัน"],
           leanHints: [
@@ -534,9 +534,9 @@ $$(g \circ f)(x) = g(f(x)), \qquad \text{Bijective} = \text{Injective} + \text{S
 
   const quiz = [
     { q: R`$|P(\{a, b, c, d\})| = \;?$`, options: ["4", "8", "16", "32"], answer: 2,
-      why: R`$|P(S)| = 2^{|S|} = 2^4 = 16$` },
+      why: R`$$\begin{aligned}|P(S)| &= 2^{|S|} \\ &= 2^4 \\ &= 16\end{aligned}$$` },
     { q: R`ถ้า $|A| = 5$, $|B| = 8$, $|A \cup B| = 11$ แล้ว $|A \cap B| = \;?$`, options: ["1", "2", "3", "13"], answer: 1,
-      why: R`$|A \cap B| = |A| + |B| - |A \cup B| = 13 - 11 = 2$` },
+      why: R`$$\begin{aligned}|A \cap B| &= |A| + |B| - |A \cup B| \\ &= 13 - 11 \\ &= 2\end{aligned}$$` },
     { q: R`$\le$ บน $\mathbb{Z}$ เป็นความสัมพันธ์แบบใด`, options: ["Equivalence relation", "Partial order", "ไม่เป็นทั้งสองแบบ"], answer: 1,
       why: "สะท้อน (a ≤ a), ปฏิสมมาตร และถ่ายทอด แต่ไม่สมมาตร (1 ≤ 2 แต่ 2 ≰ 1)" },
     { q: R`“$x$ และ $y$ เกิดปีเดียวกัน” บนเซตของคน`, options: ["Equivalence relation", "Partial order", "ไม่เป็นทั้งสองแบบ"], answer: 0,

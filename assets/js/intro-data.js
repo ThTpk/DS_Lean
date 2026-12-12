@@ -193,7 +193,7 @@
   nlinarith`,
           paper: [
             R`ถ้า $n = 0$: $0 \le 0$`,
-            R`ถ้า $n \ge 1$: $n = n \cdot 1 \le n \cdot n$ ∎`
+            R`ถ้า $n \ge 1$: $$\begin{aligned}n &= n \cdot 1 \\ &\le n \cdot n\end{aligned}$$ ∎`
           ],
           hints: ["แยกกรณี n = 0 และ n ≥ 1"],
           leanHints: ["intro n", "nlinarith จัดการอสมการที่มีการคูณได้"]

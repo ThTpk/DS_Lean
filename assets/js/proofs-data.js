@@ -89,7 +89,7 @@ window.PROOF_SECTIONS = [
       statement: R`ให้ $n$ เป็นจำนวนเต็ม ถ้า $n$ เป็นจำนวนคู่ แล้ว $n^2$ เป็นจำนวนคู่`,
       paper: [
         R`ถ้า $n$ เป็นจำนวนคู่ จะได้ $n = 2k$ สำหรับจำนวนเต็ม $k$`,
-        R`$n^2 = (2k)^2 = 4k^2 = 2(2k^2)$ ซึ่งเป็นจำนวนคู่ ∎`
+        R`$$\begin{aligned}n^2 &= (2k)^2 \\ &= 4k^2 \\ &= 2(2k^2)\end{aligned}$$ ซึ่งเป็นจำนวนคู่ ∎`
       ],
       prelude: ["parity"],
       lean: R`theorem even_sq (n : ℤ) (h : IsEven n) : IsEven (n ^ 2) := by
@@ -113,7 +113,7 @@ window.PROOF_SECTIONS = [
   exact ⟨a * b, by rw [ha, hb]; ring⟩`,
         paper: [
           R`$m = a^2$ และ $n = b^2$ สำหรับจำนวนเต็ม $a, b$`,
-          R`$mn = a^2 b^2 = (ab)^2$ และ $ab$ เป็นจำนวนเต็ม ดังนั้น $mn$ เป็นกำลังสองสมบูรณ์ ∎`
+          R`$$\begin{aligned}mn &= a^2 b^2 \\ &= (ab)^2\end{aligned}$$ และ $ab$ เป็นจำนวนเต็ม ดังนั้น $mn$ เป็นกำลังสองสมบูรณ์ ∎`
         ],
         hints: ["เขียน m และ n ตามนิยาม โดยใช้ตัวแปรคนละตัว", "ลองคูณแล้วจัดให้อยู่ในรูป (สิ่งหนึ่ง)²"],
         leanHints: ["ใช้ obtain ⟨a, ha⟩ := hm และ obtain ⟨b, hb⟩ := hn", "เป้าหมายคือ ∃ c, m * n = c ^ 2 — ใช้ exact ⟨a * b, by rw [ha, hb]; ring⟩"]
@@ -131,7 +131,7 @@ window.PROOF_SECTIONS = [
   exact ⟨k + m + 1, by rw [hk, hm]; ring⟩`,
         paper: [
           R`$a = 2k+1$ และ $b = 2m+1$ สำหรับจำนวนเต็ม $k, m$`,
-          R`$a + b = 2k + 2m + 2 = 2(k + m + 1)$ ดังนั้นเป็นจำนวนคู่ ∎`
+          R`$$\begin{aligned}a + b &= 2k + 2m + 2 \\ &= 2(k + m + 1)\end{aligned}$$ ดังนั้นเป็นจำนวนคู่ ∎`
         ],
         hints: ["เขียนจำนวนคี่แต่ละตัวในรูป 2(...)+1 ด้วยตัวแปรคนละตัว", "บวกกันแล้วดึง 2 ออกเป็นตัวร่วม"],
         leanHints: ["แตก ha และ hb ด้วย obtain", "พยานของ IsEven (a + b) คือ k + m + 1"]
@@ -149,7 +149,7 @@ window.PROOF_SECTIONS = [
   exact ⟨2 * k * m + k + m, by rw [hk, hm]; ring⟩`,
         paper: [
           R`$a = 2k+1$, $b = 2m+1$`,
-          R`$ab = 4km + 2k + 2m + 1 = 2(2km + k + m) + 1$ ดังนั้นเป็นจำนวนคี่ ∎`
+          R`$$\begin{aligned}ab &= 4km + 2k + 2m + 1 \\ &= 2(2km + k + m) + 1\end{aligned}$$ ดังนั้นเป็นจำนวนคี่ ∎`
         ],
         hints: ["กระจาย (2k+1)(2m+1) ให้ครบทุกพจน์", "จัดให้อยู่ในรูป 2(...)+1"],
         leanHints: ["พยานคือ 2 * k * m + k + m", "ring จะจัดรูปทั้งสองข้างให้เอง"]
@@ -255,7 +255,7 @@ window.PROOF_SECTIONS = [
   exact ⟨2 * k * l + k + l, by rw [hk, hl]; ring⟩`,
         paper: [
           R`แย้งสลับที่: ถ้า $m$ คี่ <b>และ</b> $n$ คี่ แล้ว $mn$ คี่ (De Morgan: $\neg(A \lor B) \equiv \neg A \land \neg B$)`,
-          R`$mn = (2k+1)(2l+1) = 2(2kl + k + l) + 1$ ∎`
+          R`$$\begin{aligned}mn &= (2k+1)(2l+1) \\ &= 2(2kl + k + l) + 1\end{aligned}$$ ∎`
         ],
         hints: ["ปฏิเสธ 'm คู่ หรือ n คู่' ด้วยกฎของ De Morgan", "ส่วนที่เหลือเหมือนโจทย์ผลคูณของจำนวนคี่"],
         leanHints: ["หลัง contrapose h ใช้ push Not at h จะได้ ¬IsEven m ∧ ¬IsEven n", "แตก ∧ ด้วย obtain ⟨⟨k, hk⟩, ⟨l, hl⟩⟩ := h"]
@@ -272,7 +272,7 @@ window.PROOF_SECTIONS = [
   linarith`,
         paper: [
           R`แย้งสลับที่: ถ้า $x < 1$ และ $y < 1$ แล้ว $x + y < 2$`,
-          R`บวกอสมการ: $x + y < 1 + 1 = 2$ ∎`
+          R`บวกอสมการ: $$\begin{aligned}x + y &< 1 + 1 \\ &= 2\end{aligned}$$ ∎`
         ],
         hints: ["¬(x ≥ 1 ∨ y ≥ 1) ≡ x < 1 ∧ y < 1", "บวกอสมการสองข้างเข้าด้วยกัน"],
         leanHints: ["contrapose! h (มี !) จะดัน ¬ เข้าข้างในให้อัตโนมัติ", "ปิดด้วย linarith"]
@@ -293,7 +293,7 @@ window.PROOF_SECTIONS = [
       statement: R`ให้ $n$ เป็นจำนวนเต็ม ถ้า $n^2$ เป็นจำนวนคู่ แล้ว $n$ เป็นจำนวนคู่ <br><span class="muted">(สไลด์ยังมีตัวอย่าง √2 เป็นอตรรกยะ ซึ่งใน Mathlib มีชื่อว่า <code>irrational_sqrt_two</code>)</span>`,
       paper: [
         R`สมมติว่า $n^2$ เป็นจำนวนคู่ แต่ $n$ เป็นจำนวนคี่: $n = 2k + 1$, $n^2 = 2m$`,
-        R`$2m = n^2 = 2(2k^2 + 2k) + 1$ — จำนวนคู่เท่ากับจำนวนคี่ ขัดแย้ง ∎`
+        R`$$\begin{aligned}2m &= n^2 \\ &= 2(2k^2 + 2k) + 1\end{aligned}$$ — จำนวนคู่เท่ากับจำนวนคี่ ขัดแย้ง ∎`
       ],
       prelude: ["parity"],
       lean: R`theorem even_of_sq_even' (n : ℤ) (h : IsEven (n ^ 2)) : IsEven n := by
@@ -394,8 +394,8 @@ window.PROOF_SECTIONS = [
       title: "ตัวอย่างจากสไลด์: |x²| = |x|²",
       statement: R`สำหรับทุกจำนวนจริง $x$, $|x^2| = |x|^2$`,
       paper: [
-        R`กรณี $x \ge 0$: $|x^2| = x^2 = |x|^2$`,
-        R`กรณี $x < 0$: $|x^2| = x^2 = (-x)^2 = |x|^2$ ∎`
+        R`กรณี $x \ge 0$: $$\begin{aligned}|x^2| &= x^2 \\ &= |x|^2\end{aligned}$$`,
+        R`กรณี $x < 0$: $$\begin{aligned}|x^2| &= x^2 \\ &= (-x)^2 \\ &= |x|^2\end{aligned}$$ ∎`
       ],
       prelude: [],
       lean: R`theorem abs_sq' (x : ℝ) : |x ^ 2| = |x| ^ 2 := by
@@ -430,7 +430,7 @@ window.PROOF_SECTIONS = [
         lean: R`theorem exists_sq_ge_two_pow : ∃ n : ℕ, 2 ^ n ≤ (n + 1) ^ 2 := by
   sorry`,
         solution: R`  exact ⟨1, by norm_num⟩`,
-        paper: [R`เลือก $n = 1$: $(1+1)^2 = 4 \ge 2$ ∎`],
+        paper: [R`เลือก $n = 1$: $$\begin{aligned}(1+1)^2 &= 4 \\ &\ge 2\end{aligned}$$ ∎`],
         hints: ["ข้อความ ∃ ต้องการตัวอย่างเพียงหนึ่งตัว"],
         leanHints: ["ใช้ use 1 แล้ว norm_num หรือ exact ⟨1, by norm_num⟩"]
       },
@@ -452,7 +452,7 @@ window.PROOF_SECTIONS = [
         paper: [
           R`แยกกรณีว่า $\sqrt2^{\sqrt2}$ เป็นอตรรกยะหรือไม่`,
           R`ถ้าไม่เป็น: เลือก $x = y = \sqrt2$ ก็เสร็จ`,
-          R`ถ้าเป็น: เลือก $x = \sqrt2^{\sqrt2}$, $y = \sqrt2$ จะได้ $x^y = \sqrt2^{2} = 2$ ∎`
+          R`ถ้าเป็น: เลือก $x = \sqrt2^{\sqrt2}$, $y = \sqrt2$ จะได้ $$\begin{aligned}x^y &= \sqrt2^{2} \\ &= 2\end{aligned}$$ ∎`
         ],
         hints: ["แยกกรณีว่า √2^√2 เป็นอตรรกยะหรือไม่", "(a^b)^c = a^(bc)"],
         leanHints: [
@@ -489,7 +489,7 @@ window.PROOF_SECTIONS = [
         solution: R`  intro h
   have h40 := h 40
   norm_num at h40`,
-        paper: [R`ตัวอย่างค้าน $n = 40$: $40^2 + 40 + 41 = 1681 = 41^2$ ไม่เป็นจำนวนเฉพาะ ∎`],
+        paper: [R`ตัวอย่างค้าน $n = 40$: $$\begin{aligned}40^2 + 40 + 41 &= 1681 \\ &= 41^2\end{aligned}$$ ไม่เป็นจำนวนเฉพาะ ∎`],
         hints: ["ลอง n ที่ทำให้ทุกพจน์มีตัวประกอบ 41"],
         leanHints: ["intro h แล้ว have h40 := h 40", "norm_num at h40 จะตรวจได้ว่า 1681 ไม่เป็นจำนวนเฉพาะ"]
       }
@@ -509,7 +509,7 @@ window.PROOF_SECTIONS = [
       statement: R`$2(0 + 1 + 2 + \cdots + n) = n(n+1)$ <span class="muted">(คูณ 2 เพื่อเลี่ยงการหารในจำนวนธรรมชาติ)</span>`,
       paper: [
         R`ขั้นฐาน $n = 0$: $0 = 0$`,
-        R`ขั้นอุปนัย: $2(\cdots + k + (k+1)) = k(k+1) + 2(k+1) = (k+1)(k+2)$ ∎`
+        R`ขั้นอุปนัย: $$\begin{aligned}2(\cdots + k + (k+1)) &= k(k+1) + 2(k+1) \\ &= (k+1)(k+2)\end{aligned}$$ ∎`
       ],
       prelude: [],
       lean: R`theorem sum_id (n : ℕ) : 2 * ∑ i ∈ Finset.range (n + 1), i = n * (n + 1) := by
@@ -533,7 +533,7 @@ window.PROOF_SECTIONS = [
     rw [Finset.sum_range_succ, ih]
     ring`,
         paper: [
-          R`ขั้นฐาน: ผลบวกว่าง $= 0 = 0^2$`,
+          R`ขั้นฐาน: ผลบวกว่าง $$\begin{aligned} &= 0 \\ &= 0^2\end{aligned}$$`,
           R`ขั้นอุปนัย: $k^2 + (2k + 1) = (k+1)^2$ ∎`
         ],
         hints: ["จำนวนคี่ตัวถัดไปคือ 2k + 1", "k² + 2k + 1 = (k + 1)²"],
@@ -574,7 +574,7 @@ window.PROOF_SECTIONS = [
     linarith`,
         paper: [
           R`ขั้นฐาน: $0 < 1$`,
-          R`ขั้นอุปนัย: $k + 1 < 2^k + 1 \le 2^k + 2^k = 2^{k+1}$ ∎`
+          R`ขั้นอุปนัย: $$\begin{aligned}k + 1 &< 2^k + 1 \\ &\le 2^k + 2^k \\ &= 2^{k+1}\end{aligned}$$ ∎`
         ],
         hints: ["บวก 1 ทั้งสองข้างของสมมติฐานอุปนัย", "1 ≤ 2^k"],
         leanHints: ["rw [pow_succ] เปลี่ยน 2^(k+1) เป็น 2^k * 2", "have : 0 < 2 ^ k := by positivity แล้ว linarith"]
@@ -594,7 +594,7 @@ window.PROOF_SECTIONS = [
     nlinarith [Nat.factorial_pos k]`,
         paper: [
           R`ขั้นฐาน $n = 4$: $16 < 24$`,
-          R`ขั้นอุปนัย: $2^{k+1} = 2 \cdot 2^k < 2 \cdot k! < (k+1) \cdot k! = (k+1)!$ ∎`
+          R`ขั้นอุปนัย: $$\begin{aligned}2^{k+1} &= 2 \cdot 2^k \\ &< 2 \cdot k! \\ &< (k+1) \cdot k! \\ &= (k+1)!\end{aligned}$$ ∎`
         ],
         hints: ["ขั้นฐานคือ n = 4", "2 < k + 1 เมื่อ k ≥ 4"],
         leanHints: ["induction n, hn using Nat.le_induction with | base => … | succ k hk ih => …", "Nat.factorial_succ : (k + 1)! = (k + 1) * k!", "ปิดด้วย nlinarith [Nat.factorial_pos k]"]
@@ -613,7 +613,7 @@ window.PROOF_SECTIONS = [
     exact ⟨m + (k : ℤ) ^ 2 + k, by push_cast; linear_combination hm⟩`,
         paper: [
           R`ขั้นฐาน: $0 - 0 = 0$`,
-          R`ขั้นอุปนัย: $(k+1)^3 - (k+1) = (k^3 - k) + 3(k^2 + k) = 3m + 3(k^2 + k)$ ∎`
+          R`ขั้นอุปนัย: $$\begin{aligned}(k+1)^3 - (k+1) &= (k^3 - k) + 3(k^2 + k) \\ &= 3m + 3(k^2 + k)\end{aligned}$$ ∎`
         ],
         hints: ["กระจาย (k+1)³", "จัดกลุ่มให้เห็น (k³ − k)"],
         leanHints: ["obtain ⟨m, hm⟩ := ih จะได้ hm : k³ − k = 3m", "push_cast แล้ว linear_combination hm"]

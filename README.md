@@ -11,7 +11,7 @@
 | 1 | Introduction | กำลังพัฒนา |
 | 2 | Set, Relation, Function | กำลังพัฒนา |
 | 3 | Proofs and Induction | ✅ พร้อมใช้ (21 ข้อ + แบบทดสอบ 8 ข้อ) |
-| 4 | Number Theory | กำลังพัฒนา |
+| 4 | Number Theory | ✅ พร้อมใช้ (23 ข้อ + อุ่นเครื่อง + แบบทดสอบ 9 ข้อ) |
 | 5 | Counting | กำลังพัฒนา |
 | 6 | Probability | กำลังพัฒนา |
 | 7 | Propositional Logic and Logic Inference | กำลังพัฒนา |
@@ -28,27 +28,41 @@
 - แบบทดสอบ **เลือกวิธีพิสูจน์**
 - ความคืบหน้าและโค้ดที่วางไว้บันทึกใน `localStorage` ของเบราว์เซอร์ผู้เรียน
 
+### บทที่ 4 · Number Theory (Lean 4)
+- Divisibility, Prime & Factorization, Greatest Common Divisor, Modular Arithmetic
+- หน้า **Lean สำหรับทฤษฎีจำนวน**: tactic ที่ใช้ในบทนี้ (`norm_num`, `decide`, `unfold Int.ModEq`, `calc`, `exact?` ฯลฯ) และแบบฝึกอุ่นเครื่อง
+- แบบฝึกหัด 23 ข้อ: สมบัติการหารลงตัวทั้ง 6 ข้อจากสไลด์, แยกตัวประกอบ 91 / 11011, gcd ด้วยการแยกตัวประกอบและขั้นตอนวิธีของยุคลิด (เขียนแต่ละขั้นด้วย `calc`), สมบัติของการสมภาค (`a ≡ b [ZMOD n]`)
+- แบบทดสอบ **คำนวณทฤษฎีจำนวน** (gcd, แยกตัวประกอบ, mod)
+
 > เฉลย Lean ทุกข้อตรวจแล้วบน Lean 4 Web (Latest Mathlib, Lean v4.37.0-rc2): ไม่มี error/warning และไม่ใช้ `sorry`
 >
-> ซ่อนปุ่มเฉลยได้โดยตั้ง `window.SHOW_LEAN_SOLUTIONS = false` ใน `assets/js/proofs-data.js`
+> ซ่อนปุ่มเฉลยได้โดยตั้ง `window.SHOW_LEAN_SOLUTIONS = false` ใน `assets/js/app.js` (มีผลทุกบท)
 > (เฉลยยังอยู่ในซอร์สของหน้าเว็บ ถ้าไม่ต้องการให้นักศึกษาเข้าถึงเลยควรลบฟิลด์ `solution` ออก)
 
 ## โครงสร้างไฟล์
 
 ```
 index.html                หน้าแรก (การ์ดบทเรียน)
-proofs.html               บทที่ 3 Proofs and Induction
+proofs.html               บทที่ 3 Proofs and Induction  (<body data-chapter="proofs">)
+number.html               บทที่ 4 Number Theory         (<body data-chapter="number">)
 assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
-assets/js/app.js          ฟังก์ชันร่วม: ความคืบหน้า, KaTeX, เมนู
+assets/js/app.js          ฟังก์ชันร่วม: ความคืบหน้า, KaTeX, เมนู, ตั้งค่า LEAN_WEB / SHOW_LEAN_SOLUTIONS
 assets/js/home.js         หน้าแรก
-assets/js/proofs-data.js  โจทย์ทั้งหมดของบทที่ 3 + นิยาม Lean (แก้/เพิ่มโจทย์ที่ไฟล์นี้)
-assets/js/proofs.js       ตัวแสดงผลแบบฝึกหัด
+assets/js/proofs-data.js  โจทย์ทั้งหมดของบทที่ 3 + นิยาม Lean
+assets/js/number-data.js  โจทย์ทั้งหมดของบทที่ 4
+assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])
 ```
+
+## การเพิ่มบทใหม่
+
+1. คัดลอก `number.html` เป็นหน้าใหม่ แก้ `data-chapter`, ชื่อไฟล์ข้อมูล, title และ footer
+2. สร้าง `assets/js/<บท>-data.js` ตามรูปแบบ `number-data.js` (ห่อด้วย `(function () { ... })()` แล้วลงทะเบียน `window.CHAPTER_DATA.<id> = {...}`) — id ของโจทย์ต้องไม่ซ้ำกับบทอื่น
+3. เพิ่ม `<script>` ของไฟล์ข้อมูลใน `index.html` และแก้ `status: "ready"` + `href` ใน `course.js`
 
 ## การเพิ่มโจทย์
 
-เพิ่ม object ใน `exercises` ของหมวดที่ต้องการใน `assets/js/proofs-data.js`:
+เพิ่ม object ใน `exercises` ของหมวดที่ต้องการในไฟล์ข้อมูลของบท (เช่น `assets/js/proofs-data.js`):
 
 ```js
 {

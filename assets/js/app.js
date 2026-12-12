@@ -1,4 +1,11 @@
 // ส่วนที่ใช้ร่วมกันทุกหน้า: การจัดเก็บความคืบหน้า, การแสดงสูตร, เมนู
+// ข้อมูลแต่ละบทลงทะเบียนที่นี่ (ดู assets/js/*-data.js)
+window.CHAPTER_DATA = window.CHAPTER_DATA || {};
+// Lean 4 Web ที่ใช้ตรวจบทพิสูจน์
+window.LEAN_WEB = "https://live.lean-lang.org/";
+// แสดงปุ่ม "ดูเฉลย" หรือไม่ (ตั้งเป็น false ถ้าไม่ต้องการให้นักศึกษาเห็นเฉลย)
+window.SHOW_LEAN_SOLUTIONS = true;
+
 (function () {
   const KEY = "ds-progress-v1";
 
@@ -14,9 +21,11 @@
       document.dispatchEvent(new CustomEvent("progress-change"));
     },
     count(ids) { const p = this.all(); return ids.filter((id) => p[id]).length; },
-    reset() {
-      localStorage.removeItem(KEY);
-      Object.keys(localStorage).filter((k) => k.startsWith("ds-note-")).forEach((k) => localStorage.removeItem(k));
+    // ล้างความคืบหน้าและโค้ดที่วางไว้ของข้อที่ระบุ (ไม่กระทบบทอื่น)
+    reset(ids) {
+      const p = this.all();
+      for (const id of ids) { delete p[id]; localStorage.removeItem("ds-note-" + id); }
+      localStorage.setItem(KEY, JSON.stringify(p));
       document.dispatchEvent(new CustomEvent("progress-change"));
     }
   };

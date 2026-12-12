@@ -24,8 +24,8 @@ window.COURSE = [
   },
   {
     id: "number", no: 4, title: "Number Theory", th: "ทฤษฎีจำนวน",
-    topics: ["การหารลงตัว", "Modular arithmetic", "จำนวนเฉพาะ / ห.ร.ม."],
-    status: "soon"
+    topics: ["Divisibility", "Prime & Factorization", "Greatest Common Divisor", "Modular Arithmetic"],
+    status: "ready", href: "number.html"
   },
   {
     id: "counting", no: 5, title: "Counting", th: "การนับ",

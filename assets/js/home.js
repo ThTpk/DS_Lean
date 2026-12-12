@@ -3,12 +3,10 @@
   const { Progress, h, renderChapterNav } = window.DS;
 
   // จำนวนข้อของแต่ละบทที่มีแบบฝึกหัดแล้ว
-  const exerciseIds = {
-    proofs: [
-      ...(window.LEAN_WARMUP ? [window.LEAN_WARMUP.id] : []),
-      ...(window.PROOF_SECTIONS || []).flatMap((s) => s.exercises.map((e) => e.id))
-    ]
-  };
+  const exerciseIds = {};
+  for (const [id, c] of Object.entries(window.CHAPTER_DATA || {})) {
+    exerciseIds[id] = [...(c.warmup ? [c.warmup.id] : []), ...c.sections.flatMap((s) => s.exercises.map((e) => e.id))];
+  }
 
   function init() {
     renderChapterNav(null);

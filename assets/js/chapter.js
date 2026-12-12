@@ -1,10 +1,13 @@
-// หน้าแบบฝึกหัดบท Proofs and Induction — เขียนบทพิสูจน์ด้วย Lean 4 แล้วตรวจที่ Lean 4 Web
+// ตัวแสดงผลหน้าแบบฝึกหัดของแต่ละบท — เขียนบทพิสูจน์ด้วย Lean 4 แล้วตรวจที่ Lean 4 Web
+// หน้า HTML ระบุบทด้วย <body data-chapter="..."> และโหลดไฟล์ข้อมูลที่ลงทะเบียนไว้ใน window.CHAPTER_DATA
 (function () {
   const { Progress, renderMath, h, renderChapterNav } = window.DS;
-  const SECTIONS = window.PROOF_SECTIONS;
-  const QUIZ = window.PROOF_QUIZ;
-  const PRELUDES = window.LEAN_PRELUDES;
-  const WARMUP = window.LEAN_WARMUP;
+  const C = window.CHAPTER_DATA[document.body.dataset.chapter];
+  const SECTIONS = C.sections;
+  const QUIZ = C.quiz;
+  const PRELUDES = C.preludes || {};
+  const WARMUP = C.warmup;
+  const INTRO = C.intro || {};
 
   const allIds = [WARMUP.id, ...SECTIONS.flatMap((s) => s.exercises.map((e) => e.id))];
   const content = document.getElementById("content");
@@ -80,7 +83,7 @@
     const card = h("article", { class: "ex", id: "ex-" + ex.id });
     const syncDone = () => card.classList.toggle("done", Progress.isDone(ex.id));
 
-    const preludeNames = (ex.prelude || []).map((p) => ({ parity: "IsEven, IsOdd, even_or_odd, not_even_iff_odd, not_odd_iff_even", square: "IsPerfectSquare" }[p]));
+    const preludeNames = (ex.prelude || []).map((p) => (C.preludeNames || {})[p] || p);
     const fullCode = h("details", { class: "fullcode" },
       h("summary", {}, "ดูโค้ดทั้งไฟล์" + (preludeNames.length ? " (รวมนิยาม: " + preludeNames.join(", ") + ")" : "")),
       codeBlock(problemCode(ex))
@@ -203,7 +206,7 @@
   // ───────────── หมวดวิธีพิสูจน์ ─────────────
   function buildSection(sec, i) {
     const el = h("section", { class: "method", id: sec.id, "data-section": sec.id },
-      h("div", { class: "eyebrow" }, `3.${i + 1}`),
+      h("div", { class: "eyebrow" }, `${C.no}.${i + 1}`),
       h("h2", {}, sec.name, h("small", {}, sec.th)),
       h("div", { class: "idea" },
         h("p", {}, sec.idea),
@@ -228,8 +231,9 @@
     ];
     const el = h("section", { class: "method", id: "lean", "data-section": "lean" },
       h("div", { class: "eyebrow" }, "เริ่มต้น"),
-      h("h2", {}, "เขียนบทพิสูจน์ด้วย Lean 4", h("small", {}, "ให้คอมพิวเตอร์ตรวจว่าบทพิสูจน์ถูกต้องทุกขั้น")),
+      h("h2", {}, INTRO.title || "เขียนบทพิสูจน์ด้วย Lean 4", h("small", {}, INTRO.subtitle || "ให้คอมพิวเตอร์ตรวจว่าบทพิสูจน์ถูกต้องทุกขั้น")),
       h("div", { class: "idea" },
+        INTRO.lead ? h("p", { html: INTRO.lead }) : null,
         h("ol", { class: "howto" },
           h("li", { html: "กดปุ่ม <b>เปิดใน Lean 4 Web</b> โค้ดโจทย์จะเปิดที่ <a href=\"https://live.lean-lang.org/\" target=\"_blank\" rel=\"noopener\">live.lean-lang.org</a> ในแท็บใหม่ (ครั้งแรกต้องรอโหลด Mathlib สักครู่)" }),
           h("li", { html: "แทนที่ <code>sorry</code> ด้วยบทพิสูจน์ทีละบรรทัด คลิกที่แต่ละบรรทัดเพื่อดู <b>เป้าหมาย (goal)</b> และสมมติฐานในแผง Infoview ด้านขวา" }),
@@ -239,23 +243,25 @@
         h("p", { class: "muted" }, "ถ้าลิงก์เปิดโค้ดไม่ขึ้น ให้กด “คัดลอกโค้ด” แล้ววางในเว็บ Lean เอง")
       ),
       h("h3", { class: "ex-title" }, "พิมพ์สัญลักษณ์ใน Lean"),
-      h("div", { class: "symbols" }, symbols.map(([k, v]) => h("span", { class: "sym" }, h("code", {}, k), " → ", h("b", {}, v)))),
-      h("h3", { class: "ex-title" }, "คำสั่ง (tactic) ที่ใช้บ่อย"),
+      h("div", { class: "symbols" }, (INTRO.symbols || symbols).map(([k, v]) => h("span", { class: "sym" }, h("code", {}, k), " → ", h("b", {}, v)))),
+      h("h3", { class: "ex-title" }, INTRO.tacticsTitle || "คำสั่ง (tactic) ที่ใช้บ่อย"),
       h("div", { class: "table-wrap" },
         h("table", { class: "tactics" },
           h("thead", {}, h("tr", {}, h("th", {}, "Tactic"), h("th", {}, "ทำอะไร"), h("th", {}, "เทียบกับบทพิสูจน์บนกระดาษ"))),
-          h("tbody", {}, window.LEAN_TACTICS.map(([t, d, p]) => h("tr", {}, h("td", {}, h("code", {}, t)), h("td", {}, d), h("td", {}, p))))
+          h("tbody", {}, C.tactics.map(([t, d, p]) => h("tr", {}, h("td", {}, h("code", {}, t)), h("td", {}, d), h("td", {}, p))))
         )
       ),
+      INTRO.after ? h("div", { class: "idea", html: INTRO.after }) : null,
       h("h3", { class: "ex-title" }, "แบบฝึกอุ่นเครื่อง"),
       buildExercise(WARMUP, 0)
     );
     return el;
   }
 
-  // ───────────── แบบทดสอบเลือกวิธีพิสูจน์ ─────────────
+  // ───────────── แบบทดสอบท้ายบท ─────────────
+  // ตัวเลือกกลางของบท = ชื่อหมวด (เช่น เลือกวิธีพิสูจน์) หรือแต่ละข้อกำหนด options เองได้
   function buildQuiz() {
-    const opts = SECTIONS.map((s) => ({ id: s.id, label: s.name }));
+    const sectionOpts = SECTIONS.map((s) => ({ id: s.id, label: s.name }));
     const score = h("span", { class: "score" });
     const answered = new Map();
     const updateScore = () => {
@@ -263,9 +269,10 @@
       score.textContent = `ถูก ${correct} / ${QUIZ.length} (ตอบแล้ว ${answered.size})`;
     };
     const list = QUIZ.map((item, qi) => {
+      const opts = item.options ? item.options.map((label, i) => ({ id: i, label })) : sectionOpts;
       const fb = h("div", { class: "feedback" });
       const btns = opts.map((o) => {
-        const b = h("button", { type: "button", class: "opt" }, o.label);
+        const b = h("button", { type: "button", class: "opt", html: o.label });
         b.addEventListener("click", () => {
           if (answered.has(qi)) return;
           const ok = o.id === item.answer;
@@ -284,7 +291,7 @@
     const resetBtn = h("button", { type: "button", class: "btn ghost" }, "ทำใหม่");
     const el = h("section", { class: "method", id: "quiz", "data-section": "quiz" },
       h("div", { class: "eyebrow" }, "ทบทวน"),
-      h("h2", {}, "เลือกวิธีพิสูจน์", h("small", {}, "แต่ละข้อความควรพิสูจน์ด้วยวิธีใดจึงเหมาะที่สุด")),
+      h("h2", {}, C.quizTitle, h("small", {}, C.quizSubtitle)),
       h("div", { class: "quiz-bar" }, score, resetBtn),
       h("ol", { class: "quiz" }, list)
     );
@@ -301,8 +308,8 @@
     const overall = h("div", { class: "overall" });
     const groups = [
       { id: "lean", label: "เริ่มต้นกับ Lean", ids: [WARMUP.id] },
-      ...SECTIONS.map((s, i) => ({ id: s.id, label: `3.${i + 1} ${s.name}`, ids: s.exercises.map((e) => e.id) })),
-      { id: "quiz", label: "แบบทดสอบ: เลือกวิธีพิสูจน์", ids: [] }
+      ...SECTIONS.map((s, i) => ({ id: s.id, label: `${C.no}.${i + 1} ${s.name}`, ids: s.exercises.map((e) => e.id) })),
+      { id: "quiz", label: "แบบทดสอบ: " + C.quizTitle, ids: [] }
     ];
     const links = groups.map((g) => {
       const count = h("span", { class: "count" });
@@ -312,12 +319,12 @@
     });
     const defs = h("details", { class: "defs" },
       h("summary", {}, "นิยามที่ใช้บ่อย"),
-      h("dl", {}, window.PROOF_DEFS.flatMap((d) => [h("dt", {}, d.term), h("dd", { html: d.def })]))
+      h("dl", {}, C.defs.flatMap((d) => [h("dt", {}, d.term), h("dd", { html: d.def })]))
     );
     renderMath(defs);
     const resetAll = h("button", { type: "button", class: "btn ghost small" }, "ล้างความคืบหน้าทั้งหมด");
     resetAll.addEventListener("click", () => {
-      if (confirm("ล้างความคืบหน้าและโค้ดที่วางไว้ทั้งหมดในบทนี้?")) { Progress.reset(); location.reload(); }
+      if (confirm("ล้างความคืบหน้าและโค้ดที่วางไว้ทั้งหมดในบทนี้?")) { Progress.reset(allIds); location.reload(); }
     });
     const refresh = () => {
       const done = Progress.count(allIds);
@@ -335,7 +342,7 @@
     document.addEventListener("progress-change", refresh);
     refresh();
     toc.append(
-      h("div", { class: "toc-title" }, "บทที่ 3 · Proofs and Induction"),
+      h("div", { class: "toc-title" }, `บทที่ ${C.no} · ${C.title}`),
       overall,
       h("nav", { class: "toc-links" }, links),
       defs,
@@ -357,7 +364,7 @@
   }
 
   function init() {
-    renderChapterNav("proofs");
+    renderChapterNav(C.id);
     buildToc();
     content.append(buildLeanIntro());
     SECTIONS.forEach((s, i) => content.append(buildSection(s, i)));

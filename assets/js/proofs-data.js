@@ -13,10 +13,7 @@
 //   source               : "slide" = กิจกรรมในสไลด์, "extra" = โจทย์เพิ่มเติม
 const R = String.raw;
 
-// แสดงปุ่ม "ดูเฉลย Lean" หรือไม่ (ตั้งเป็น false ถ้าไม่ต้องการให้นักศึกษาเห็นเฉลย)
-window.SHOW_LEAN_SOLUTIONS = true;
-
-window.LEAN_WEB = "https://live.lean-lang.org/";
+// ตั้งค่า LEAN_WEB / SHOW_LEAN_SOLUTIONS อยู่ใน assets/js/app.js
 
 window.LEAN_PRELUDES = {
   parity: R`-- นิยามตามสไลด์ (ไม่ต้องแก้ส่วนนี้)
@@ -660,3 +657,17 @@ window.PROOF_QUIZ = [
   { q: R`ถ้า $x$ เป็นจำนวนอตรรกยะ แล้ว $1/x$ เป็นจำนวนอตรรกยะ`, answer: "contrapositive",
     why: R`แย้งสลับที่: ถ้า $1/x = p/q$ แล้ว $x = q/p$ เป็นตรรกยะ` }
 ];
+
+// ลงทะเบียนบทที่ 3 ให้ตัวแสดงผล (assets/js/chapter.js)
+window.CHAPTER_DATA.proofs = {
+  id: "proofs", no: 3, title: "Proofs and Induction",
+  sections: window.PROOF_SECTIONS,
+  quiz: window.PROOF_QUIZ,
+  quizTitle: "เลือกวิธีพิสูจน์",
+  quizSubtitle: "แต่ละข้อความควรพิสูจน์ด้วยวิธีใดจึงเหมาะที่สุด",
+  defs: window.PROOF_DEFS,
+  tactics: window.LEAN_TACTICS,
+  preludes: window.LEAN_PRELUDES,
+  preludeNames: { parity: "IsEven, IsOdd, even_or_odd, not_even_iff_odd, not_odd_iff_even", square: "IsPerfectSquare" },
+  warmup: window.LEAN_WARMUP
+};

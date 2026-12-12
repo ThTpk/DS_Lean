@@ -34,8 +34,8 @@ window.COURSE = [
   },
   {
     id: "probability", no: 6, title: "Probability", th: "ความน่าจะเป็น",
-    topics: ["Basic probability", "Conditional probability", "Bayes' Theorem"],
-    status: "soon"
+    topics: ["Basic probability", "Event relations", "Conditional probability", "Bayes' Theorem"],
+    status: "ready", href: "probability.html"
   },
   {
     id: "logic", no: 7, title: "Propositional Logic and Logic Inference", th: "ตรรกศาสตร์และการอนุมาน",

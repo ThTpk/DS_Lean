@@ -13,7 +13,7 @@
 | 3 | Proofs and Induction | ✅ พร้อมใช้ (21 ข้อ + แบบทดสอบ 8 ข้อ) |
 | 4 | Number Theory | ✅ พร้อมใช้ (23 ข้อ + อุ่นเครื่อง + แบบทดสอบ 9 ข้อ) |
 | 5 | Counting | ✅ พร้อมใช้ (19 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
-| 6 | Probability | กำลังพัฒนา |
+| 6 | Probability | ✅ พร้อมใช้ (18 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 7 | Propositional Logic and Logic Inference | ✅ พร้อมใช้ (22 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 8 | Graph Theory | กำลังพัฒนา |
 
@@ -46,6 +46,12 @@
 - โจทย์คำนวณให้ Lean ยืนยันคำตอบด้วย `decide` / `norm_num` ส่วนการให้เหตุผลอยู่ใน “แนวคิดบนกระดาษ”
 - แบบทดสอบ **โจทย์การนับ**
 
+### บทที่ 6 · Probability (Lean 4)
+- นิยาม `prob S A` = |A|/|S| (ผลลัพธ์มีโอกาสเท่ากัน) และ `condProb` ให้ไว้ในโค้ด พร้อมทฤษฎีบท `prob_eq` สำหรับแทนค่าจากการนับ
+- ลูกเต๋า เหรียญ ไพ่โป๊กเกอร์ (four of a kind, one pair), กฎการบวกและกฎส่วนเติมเต็ม (พิสูจน์จริง), เหตุการณ์อิสระ
+- ความน่าจะเป็นแบบมีเงื่อนไข (กาแฟ/ชา, ห้องว่าง, ลูก 3 คน), ความน่าจะเป็นรวม และกฎของเบย์ (พิสูจน์ + โรคหายาก, ช่องสัญญาณไบนารี)
+- แบบทดสอบ **โจทย์ความน่าจะเป็น**
+
 ### บทที่ 7 · Propositional Logic and Logic Inference (Lean 4)
 - Truth Tables: tautology / contradiction / contingent / inconsistent ด้วย `Bool` และ `decide`
 - Rules of Replacement: DM, Trans, Impl, Exp, Dist, DN, Equiv พิสูจน์ด้วย `↔`
@@ -66,6 +72,7 @@ set.html                  บทที่ 2 Set, Relation, Function (<body data-
 proofs.html               บทที่ 3 Proofs and Induction  (<body data-chapter="proofs">)
 number.html               บทที่ 4 Number Theory         (<body data-chapter="number">)
 counting.html             บทที่ 5 Counting              (<body data-chapter="counting">)
+probability.html          บทที่ 6 Probability           (<body data-chapter="probability">)
 logic.html                บทที่ 7 Propositional Logic   (<body data-chapter="logic">)
 assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
@@ -74,6 +81,7 @@ assets/js/home.js         หน้าแรก
 assets/js/set-data.js     โจทย์ทั้งหมดของบทที่ 2
 assets/js/proofs-data.js  โจทย์ทั้งหมดของบทที่ 3 + นิยาม Lean
 assets/js/counting-data.js โจทย์ทั้งหมดของบทที่ 5
+assets/js/probability-data.js โจทย์ทั้งหมดของบทที่ 6
 assets/js/logic-data.js   โจทย์ทั้งหมดของบทที่ 7
 assets/js/number-data.js  โจทย์ทั้งหมดของบทที่ 4
 assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])

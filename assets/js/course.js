@@ -44,7 +44,7 @@ window.COURSE = [
   },
   {
     id: "graph", no: 8, title: "Graph Theory", th: "ทฤษฎีกราฟ",
-    topics: ["กราฟและนิยามพื้นฐาน", "Path / Circuit", "Tree"],
-    status: "soon"
+    topics: ["Graph terminology, Degree", "Handshaking theorem", "Special graphs (Kn, Cn)", "Paths, Connectivity, Coloring"],
+    status: "ready", href: "graph.html"
   }
 ];

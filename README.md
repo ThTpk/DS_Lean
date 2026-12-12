@@ -15,7 +15,7 @@
 | 5 | Counting | ✅ พร้อมใช้ (19 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 6 | Probability | ✅ พร้อมใช้ (18 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 7 | Propositional Logic and Logic Inference | ✅ พร้อมใช้ (22 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
-| 8 | Graph Theory | กำลังพัฒนา |
+| 8 | Graph Theory | ✅ พร้อมใช้ (18 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 
 ### บทที่ 2 · Set, Relation, Function (Lean 4)
 - Set: De Morgan, การแจกแจง, ผลต่างสมมาตร, เพาเวอร์เซต, $|A \cap B|$ จาก $|A \cup B|$ (`ext x` + `simp only` + `tauto`)
@@ -64,6 +64,12 @@
 > ซ่อนปุ่มเฉลยได้โดยตั้ง `window.SHOW_LEAN_SOLUTIONS = false` ใน `assets/js/app.js` (มีผลทุกบท)
 > (เฉลยยังอยู่ในซอร์สของหน้าเว็บ ถ้าไม่ต้องการให้นักศึกษาเข้าถึงเลยควรลบฟิลด์ `solution` ออก)
 
+### บทที่ 8 · Graph Theory (Lean 4)
+- ใช้ `SimpleGraph` ของ Mathlib พร้อมกราฟตัวอย่าง `P4` (เส้นทาง) และ `C4` (วัฏจักร)
+- ศัพท์พื้นฐานและดีกรี, ทฤษฎีบทการจับมือ (หาจำนวนเส้นเชื่อม, ลำดับดีกรีที่เป็นไปไม่ได้, จำนวนจุดยอดดีกรีคี่เป็นคู่)
+- กราฟบริบูรณ์ Kₙ (เส้นเชื่อม C(n,2), ดีกรี n − 1), แนวเดิน, ความเชื่อมโยง และการระบายสี (C₄ ได้ 2 สี, K₃ ไม่ได้)
+- แบบทดสอบ **โจทย์ทฤษฎีกราฟ** (รวมเงื่อนไขออยเลอร์และต้นไม้)
+
 ## โครงสร้างไฟล์
 
 ```
@@ -74,6 +80,7 @@ number.html               บทที่ 4 Number Theory         (<body data-ch
 counting.html             บทที่ 5 Counting              (<body data-chapter="counting">)
 probability.html          บทที่ 6 Probability           (<body data-chapter="probability">)
 logic.html                บทที่ 7 Propositional Logic   (<body data-chapter="logic">)
+graph.html                บทที่ 8 Graph Theory          (<body data-chapter="graph">)
 assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
 assets/js/app.js          ฟังก์ชันร่วม: ความคืบหน้า, KaTeX, เมนู, ตั้งค่า LEAN_WEB / SHOW_LEAN_SOLUTIONS
@@ -83,6 +90,7 @@ assets/js/proofs-data.js  โจทย์ทั้งหมดของบทท
 assets/js/counting-data.js โจทย์ทั้งหมดของบทที่ 5
 assets/js/probability-data.js โจทย์ทั้งหมดของบทที่ 6
 assets/js/logic-data.js   โจทย์ทั้งหมดของบทที่ 7
+assets/js/graph-data.js   โจทย์ทั้งหมดของบทที่ 8
 assets/js/number-data.js  โจทย์ทั้งหมดของบทที่ 4
 assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])
 ```

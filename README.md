@@ -8,7 +8,7 @@
 
 | บท | หัวข้อ | สถานะ |
 |---|---|---|
-| 1 | Introduction | กำลังพัฒนา |
+| 1 | Introduction | ✅ พร้อมใช้ (17 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 2 | Set, Relation, Function | ✅ พร้อมใช้ (21 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 3 | Proofs and Induction | ✅ พร้อมใช้ (21 ข้อ + แบบทดสอบ 8 ข้อ) |
 | 4 | Number Theory | ✅ พร้อมใช้ (23 ข้อ + อุ่นเครื่อง + แบบทดสอบ 9 ข้อ) |
@@ -16,6 +16,12 @@
 | 6 | Probability | ✅ พร้อมใช้ (18 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 7 | Propositional Logic and Logic Inference | ✅ พร้อมใช้ (22 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 8 | Graph Theory | ✅ พร้อมใช้ (18 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
+
+### บทที่ 1 · Introduction (Lean 4)
+- ปูพื้น Lean 4 สำหรับผู้เริ่มต้น: โครงสร้าง `theorem … := by`, คำสั่ง `rfl` / `norm_num` / `decide`
+- ตัวเชื่อม ∧ ∨ → (`intro`, `constructor`, `left`/`right`, `obtain`, `rcases`) และตัวบ่งปริมาณ ∀ ∃ (`intro`, `use`, ตัวอย่างค้าน)
+- Discrete vs Continuous: ไม่มีจำนวนนับระหว่าง 2 กับ 3, จำนวนจริงหนาแน่น, จำนวนจริงบวกไม่มีตัวน้อยที่สุด
+- แบบทดสอบ **บทนำ**
 
 ### บทที่ 2 · Set, Relation, Function (Lean 4)
 - Set: De Morgan, การแจกแจง, ผลต่างสมมาตร, เพาเวอร์เซต, $|A \cap B|$ จาก $|A \cup B|$ (`ext x` + `simp only` + `tauto`)
@@ -74,6 +80,7 @@
 
 ```
 index.html                หน้าแรก (การ์ดบทเรียน)
+intro.html                บทที่ 1 Introduction          (<body data-chapter="intro">)
 set.html                  บทที่ 2 Set, Relation, Function (<body data-chapter="set">)
 proofs.html               บทที่ 3 Proofs and Induction  (<body data-chapter="proofs">)
 number.html               บทที่ 4 Number Theory         (<body data-chapter="number">)
@@ -85,6 +92,7 @@ assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
 assets/js/app.js          ฟังก์ชันร่วม: ความคืบหน้า, KaTeX, เมนู, ตั้งค่า LEAN_WEB / SHOW_LEAN_SOLUTIONS
 assets/js/home.js         หน้าแรก
+assets/js/intro-data.js   โจทย์ทั้งหมดของบทที่ 1
 assets/js/set-data.js     โจทย์ทั้งหมดของบทที่ 2
 assets/js/proofs-data.js  โจทย์ทั้งหมดของบทที่ 3 + นิยาม Lean
 assets/js/counting-data.js โจทย์ทั้งหมดของบทที่ 5

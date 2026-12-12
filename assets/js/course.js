@@ -3,8 +3,8 @@
 window.COURSE = [
   {
     id: "intro", no: 1, title: "Introduction", th: "บทนำ",
-    topics: ["ภาพรวมรายวิชา", "โครงสร้างไม่ต่อเนื่องคืออะไร"],
-    status: "soon"
+    topics: ["ภาพรวมรายวิชา, เริ่มต้นกับ Lean", "And, Or, Implies", "For all, There exists", "Discrete vs Continuous"],
+    status: "ready", href: "intro.html"
   },
   {
     id: "set", no: 2, title: "Set, Relation, Function", th: "เซต ความสัมพันธ์ และฟังก์ชัน",

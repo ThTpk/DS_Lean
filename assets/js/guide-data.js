@@ -112,6 +112,17 @@ ${note("ระวัง: <code>∣</code> (หารลงตัว, <code>\\mid
 
     // ─────────────────────────────────────────────
     {
+      id: "demo", title: "ตัวอย่างการทำโจทย์ทีละขั้น (จำลองหน้าจอ)", sub: "พิสูจน์ว่า คี่ × คี่ = คี่ ตั้งแต่เปิดโจทย์จนส่งงาน",
+      html: `
+<p>หน้าจอด้านล่างจำลอง Lean 4 Web ขณะทำโจทย์หนึ่งข้อ — ฝั่งซ้ายคือโค้ด (คอมเมนต์สีเทาท้ายบรรทัดบอกว่าบรรทัดนั้นตรงกับประโยคใดในบทพิสูจน์บนกระดาษ) ฝั่งขวาคือ Infoview <b>ทุกข้อความที่เห็นได้จากการรันจริง</b>
+กด <b>ถัดไป ▶</b> (หรือปุ่มลูกศร ← → บนแป้นพิมพ์) เพื่อดูว่าหลังพิมพ์แต่ละบรรทัด Lean แสดงอะไร และควรอ่านอะไรจากหน้าจอ</p>
+<div class="statement"><b>โจทย์:</b> ให้ $a, b \\in \\mathbb{Z}$ ถ้า $a$ และ $b$ เป็นจำนวนคี่ แล้ว $ab$ เป็นจำนวนคี่<br>
+<b>บนกระดาษ:</b> ให้ $a = 2k + 1$, $b = 2l + 1$ จะได้ $ab = 4kl + 2k + 2l + 1 = 2(2kl + k + l) + 1$ ซึ่งเป็นจำนวนคี่ ∎</div>`,
+      demo: true
+    },
+
+    // ─────────────────────────────────────────────
+    {
       id: "syntax", title: "โครงสร้างไฟล์และไวยากรณ์", sub: "import, def, theorem, by, การเยื้อง และคอมเมนต์",
       html: `
 ${code(`import Mathlib                       -- 1. ใช้คลัง Mathlib (บรรทัดแรกเสมอ)
@@ -686,5 +697,76 @@ h : n > 0
     }
   ];
 
-  window.GUIDE = { sections, cases };
+
+  // ───────────── หน้าจอจำลอง: คี่ × คี่ = คี่ (ข้อความทั้งหมดได้จากการรันจริงบน Lean 4 Web) ─────────────
+  // คอมเมนต์ท้ายบรรทัด (-- …) บอกว่าบรรทัดนั้นตรงกับประโยคใดในบทพิสูจน์บนกระดาษ
+  const HEAD = ["import Mathlib", "",
+    "def IsOdd (n : ℤ) : Prop := ∃ k, n = 2 * k + 1   -- นิยาม: n เป็นจำนวนคี่ ⇔ มีจำนวนเต็ม k ที่ n = 2k + 1",
+    "-- ทฤษฎีบท: ให้ a, b ∈ ℤ ถ้า a และ b เป็นจำนวนคี่ แล้ว ab เป็นจำนวนคี่",
+    "theorem odd_mul_odd (a b : ℤ) (ha : IsOdd a) (hb : IsOdd b) : IsOdd (a * b) := by"];
+  const P = [
+    "  obtain ⟨k, hk⟩ := ha      -- “เนื่องจาก a เป็นจำนวนคี่ จะมีจำนวนเต็ม k ที่ a = 2k + 1” (ใช้นิยามกับสมมติฐาน)",
+    "  obtain ⟨l, hl⟩ := hb      -- “ในทำนองเดียวกัน มีจำนวนเต็ม l ที่ b = 2l + 1”",
+    "  use 2 * k * l + k + l     -- “เลือก m = 2kl + k + l จะแสดงว่า ab = 2m + 1” (ตามนิยามของจำนวนคี่)",
+    "  rw [hk, hl]               -- “แทนค่า a และ b: ab = (2k + 1)(2l + 1)”",
+    "  ring                      -- “= 4kl + 2k + 2l + 1 = 2(2kl + k + l) + 1” จึงเป็นจำนวนคี่ ∎"];
+  const S = {
+    g0: "a b : ℤ\nha : IsOdd a\nhb : IsOdd b\n⊢ IsOdd (a * b)",
+    g1: "a b : ℤ\nhb : IsOdd b\nk : ℤ\nhk : a = 2 * k + 1\n⊢ IsOdd (a * b)",
+    g2: "a b k : ℤ\nhk : a = 2 * k + 1\nl : ℤ\nhl : b = 2 * l + 1\n⊢ IsOdd (a * b)",
+    g3: "case h\na b k : ℤ\nhk : a = 2 * k + 1\nl : ℤ\nhl : b = 2 * l + 1\n⊢ a * b = 2 * (2 * k * l + k + l) + 1",
+    g4: "case h\na b k : ℤ\nhk : a = 2 * k + 1\nl : ℤ\nhl : b = 2 * l + 1\n⊢ (2 * k + 1) * (2 * l + 1) = 2 * (2 * k * l + k + l) + 1",
+    bad: "case h\na b k : ℤ\nhk : a = 2 * k + 1\nl : ℤ\nhl : b = 2 * l + 1\n⊢ a * b = 1 + k * 2 + k * l * 4 + l * 2"
+  };
+  const unsolved = (g) => ({ pos: "5:79", kind: "error", text: "unsolved goals\n\n" + g });
+  const demo = {
+    frames: [
+      {
+        title: "เปิดโจทย์", lines: [...HEAD, "  sorry                     -- ยังไม่ได้พิสูจน์ (ลบออกแล้วเขียนบทพิสูจน์แทน)"], cursor: 6, marks: { 5: "warn" }, goal: S.g0,
+        msgs: [{ pos: "5:8", kind: "warning", text: "declaration uses `sorry`" }],
+        explain: "กด <b>เปิดใน Lean 4 Web</b> จากหน้าโจทย์ ได้ไฟล์ที่มี <code>sorry</code> แทนบทพิสูจน์ — ชื่อทฤษฎีบทมีเส้นใต้สีเหลือง (คำเตือนว่ายังใช้ sorry)",
+        look: "คลิกที่บรรทัด <code>sorry</code> แล้วอ่าน Infoview: มีจำนวนเต็ม <code>a b</code> สมมติฐาน <code>ha hb</code> (คี่ทั้งคู่) และเป้าหมาย <code>⊢ IsOdd (a * b)</code> — ตรงกับโจทย์ ให้วางแผนบนกระดาษก่อนพิมพ์"
+      },
+      {
+        title: "ดึง k จาก ha", lines: [...HEAD, P[0]], cursor: 6, marks: { 5: "err" }, goal: S.g1, msgs: [unsolved(S.g1)],
+        explain: "ลบ <code>sorry</code> แล้วพิมพ์ <code>obtain ⟨k, hk⟩ := ha</code> — “เนื่องจาก a เป็นจำนวนคี่ จึงมี k ที่ a = 2k + 1”",
+        look: "<code>ha</code> หายไป มี <code>k : ℤ</code> และ <code>hk : a = 2 * k + 1</code> เข้ามาแทน · เส้นแดงที่ <code>by</code> (unsolved goals) <b>เป็นเรื่องปกติ</b> ระหว่างที่ยังเขียนไม่เสร็จ"
+      },
+      {
+        title: "ดึง l จาก hb", lines: [...HEAD, P[0], P[1]], cursor: 7, marks: { 5: "err" }, goal: S.g2, msgs: [unsolved(S.g2)],
+        explain: "<code>obtain ⟨l, hl⟩ := hb</code> — “และมี l ที่ b = 2l + 1”",
+        look: "ตอนนี้มีข้อมูลครบ: <code>hk</code> และ <code>hl</code> · เป้าหมายยังเป็น <code>IsOdd (a * b)</code> ซึ่งตามนิยามคือ ∃ m, a·b = 2m + 1 จึงต้องเสนอ m"
+      },
+      {
+        title: "เสนอพยาน", lines: [...HEAD, P[0], P[1], P[2]], cursor: 8, marks: { 5: "err" }, goal: S.g3, msgs: [unsolved(S.g3)],
+        explain: "<code>use 2 * k * l + k + l</code> — “เลือก m = 2kl + k + l” (ได้จากการกระจายบนกระดาษ)",
+        look: "เป้าหมายเปลี่ยนเป็นสมการ <code>⊢ a * b = 2 * (2 * k * l + k + l) + 1</code> และมีชื่อ <code>case h</code> · สิ่งที่เหลือคือพีชคณิต"
+      },
+      {
+        title: "ลองผิด: ring เลย", lines: [...HEAD, P[0], P[1], P[2], "  ring                      -- (ผิด) กระจายทันทีโดยยังไม่แทน a, b"], cursor: 9, marks: { 5: "err", 9: "info" }, goal: S.bad, mistake: true,
+        msgs: [unsolved(S.bad),
+          { pos: "9:2", kind: "info", text: "Try this:\n  [apply] ring_nf\n\nThe `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form." }],
+        explain: "⚠️ <b>ตัวอย่างความผิดพลาดที่พบบ่อย:</b> ถ้าพิมพ์ <code>ring</code> ทันที Lean ปิดเป้าหมายไม่ได้",
+        look: "<code>ring</code> จัดรูปขวาได้ <code>1 + k * 2 + k * l * 4 + l * 2</code> แต่ฝั่งซ้ายยังเป็น <code>a * b</code> เพราะ ring <b>ไม่ใช้สมมติฐาน</b> (ไม่รู้ว่า a = 2k + 1) — ต้องแทนค่าก่อน จึงลบบรรทัดนี้ออก"
+      },
+      {
+        title: "แทน a และ b", lines: [...HEAD, P[0], P[1], P[2], P[3]], cursor: 9, marks: { 5: "err" }, goal: S.g4, msgs: [unsolved(S.g4)],
+        explain: "<code>rw [hk, hl]</code> — “แทน a = 2k + 1 และ b = 2l + 1”",
+        look: "ฝั่งซ้ายกลายเป็น <code>(2 * k + 1) * (2 * l + 1)</code> ไม่มี a, b เหลือ — เป็นสมการพหุนามล้วน เหมาะกับ <code>ring</code>"
+      },
+      {
+        title: "กระจายพหุนาม", lines: [...HEAD, ...P], cursor: 10, marks: {}, goal: "No goals", msgs: [],
+        explain: "<code>ring</code> — “กระจายทั้งสองข้างแล้วได้เท่ากัน” ∎",
+        look: "Infoview ขึ้น <b>No goals</b> เส้นแดงที่ <code>by</code> หายไป และ All Messages ว่าง = <b>บทพิสูจน์สมบูรณ์</b>"
+      },
+      {
+        title: "ตรวจงานแล้วส่ง", lines: [...HEAD, ...P, "", "#print axioms odd_mul_odd   -- ตรวจว่าบทพิสูจน์ไม่พึ่ง sorry"], cursor: 12, marks: { 12: "info" }, goal: null,
+        msgs: [{ pos: "12:0", kind: "info", text: "'odd_mul_odd' depends on axioms: [propext]" }],
+        explain: "(ไม่บังคับ) เพิ่ม <code>#print axioms odd_mul_odd</code> ท้ายไฟล์เพื่อยืนยัน",
+        look: "ผลไม่มี <code>sorryAx</code> → ผ่านแน่นอน · จากนั้น <kbd>Ctrl</kbd>+<kbd>A</kbd> คัดลอกทั้งไฟล์ ไปวางในช่อง <b>ส่งคำตอบ</b> ของหน้าโจทย์ แล้วกด “บันทึกว่าผ่านแล้ว”"
+      }
+    ]
+  };
+
+  window.GUIDE = { sections, cases, demo };
 })();

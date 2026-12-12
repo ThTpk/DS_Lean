@@ -14,7 +14,7 @@
 | 4 | Number Theory | ✅ พร้อมใช้ (23 ข้อ + อุ่นเครื่อง + แบบทดสอบ 9 ข้อ) |
 | 5 | Counting | กำลังพัฒนา |
 | 6 | Probability | กำลังพัฒนา |
-| 7 | Propositional Logic and Logic Inference | กำลังพัฒนา |
+| 7 | Propositional Logic and Logic Inference | ✅ พร้อมใช้ (22 ข้อ + อุ่นเครื่อง + แบบทดสอบ 10 ข้อ) |
 | 8 | Graph Theory | กำลังพัฒนา |
 
 ### บทที่ 2 · Set, Relation, Function (Lean 4)
@@ -40,6 +40,13 @@
 - แบบฝึกหัด 23 ข้อ: สมบัติการหารลงตัวทั้ง 6 ข้อจากสไลด์, แยกตัวประกอบ 91 / 11011, gcd ด้วยการแยกตัวประกอบและขั้นตอนวิธีของยุคลิด (เขียนแต่ละขั้นด้วย `calc`), สมบัติของการสมภาค (`a ≡ b [ZMOD n]`)
 - แบบทดสอบ **คำนวณทฤษฎีจำนวน** (gcd, แยกตัวประกอบ, mod)
 
+### บทที่ 7 · Propositional Logic and Logic Inference (Lean 4)
+- Truth Tables: tautology / contradiction / contingent / inconsistent ด้วย `Bool` และ `decide`
+- Rules of Replacement: DM, Trans, Impl, Exp, Dist, DN, Equiv พิสูจน์ด้วย `↔`
+- Rules of Inference: MP, MT, DS, HS, CD, Abs และ Direct Deduction (Activity ในสไลด์)
+- Indirect Deduction: conditional proof, indirect proof (`by_contra`), คดีขนแมว, ตัวอย่างฝนตก
+- แบบทดสอบ **กฎการอนุมานและการจำแนกประพจน์**
+
 > เฉลย Lean ทุกข้อตรวจแล้วบน Lean 4 Web (Latest Mathlib, Lean v4.37.0-rc2): ไม่มี error/warning และไม่ใช้ `sorry`
 >
 > ซ่อนปุ่มเฉลยได้โดยตั้ง `window.SHOW_LEAN_SOLUTIONS = false` ใน `assets/js/app.js` (มีผลทุกบท)
@@ -52,12 +59,14 @@ index.html                หน้าแรก (การ์ดบทเรี�
 set.html                  บทที่ 2 Set, Relation, Function (<body data-chapter="set">)
 proofs.html               บทที่ 3 Proofs and Induction  (<body data-chapter="proofs">)
 number.html               บทที่ 4 Number Theory         (<body data-chapter="number">)
+logic.html                บทที่ 7 Propositional Logic   (<body data-chapter="logic">)
 assets/css/style.css
 assets/js/course.js       โครงสร้างรายวิชา (แก้ status เป็น "ready" + href เมื่อเพิ่มบทใหม่)
 assets/js/app.js          ฟังก์ชันร่วม: ความคืบหน้า, KaTeX, เมนู, ตั้งค่า LEAN_WEB / SHOW_LEAN_SOLUTIONS
 assets/js/home.js         หน้าแรก
 assets/js/set-data.js     โจทย์ทั้งหมดของบทที่ 2
 assets/js/proofs-data.js  โจทย์ทั้งหมดของบทที่ 3 + นิยาม Lean
+assets/js/logic-data.js   โจทย์ทั้งหมดของบทที่ 7
 assets/js/number-data.js  โจทย์ทั้งหมดของบทที่ 4
 assets/js/chapter.js      ตัวแสดงผลหน้าบท (ใช้ร่วมกันทุกบท อ่านข้อมูลจาก window.CHAPTER_DATA[data-chapter])
 ```

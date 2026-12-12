@@ -44,8 +44,8 @@ window.COURSE = [
   },
   {
     id: "logic", no: 7, title: "Propositional Logic and Logic Inference", th: "ตรรกศาสตร์และการอนุมาน",
-    topics: ["Propositional Logic", "Rules of Replacement", "Logic Inference"],
-    status: "soon"
+    topics: ["Truth Tables", "Rules of Replacement", "Rules of Inference", "Indirect Deduction"],
+    status: "ready", href: "logic.html"
   },
   {
     id: "graph", no: 8, title: "Graph Theory", th: "ทฤษฎีกราฟ",
